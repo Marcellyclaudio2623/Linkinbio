@@ -6,8 +6,8 @@
        ========================================================= -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Claudio Marcelly | Liens</title>
-  <meta name="description" content="Claudio Marcelly — E-commerce, Tech &amp; IA, création vidéo et marketing digital. Réserve un appel, inscris-toi à la formation vidéo ou retrouve-moi sur WhatsApp, YouTube, TikTok et Instagram." />
+  <title>Claudio Marcelly | E-commerce</title>
+  <meta name="description" content="Claudio Marcelly — E-commerce et dropshipping : guide gratuit, formation, ebook, création de boutique Shopify, coaching et programme d'affiliation." />
   <meta name="theme-color" content="#F1EEE8" />
   <meta name="color-scheme" content="light" />
   <link rel="canonical" href="https://marcellyclaudio2623.github.io/Linkinbio/" />
@@ -15,8 +15,8 @@
   <!-- Aperçu lors du partage sur les réseaux (Open Graph) -->
   <meta property="og:type" content="profile" />
   <meta property="og:url" content="https://marcellyclaudio2623.github.io/Linkinbio/" />
-  <meta property="og:title" content="Claudio Marcelly" />
-  <meta property="og:description" content="E-commerce, Tech &amp; IA, création vidéo et marketing digital. Réserve un appel ou retrouve-moi sur mes réseaux." />
+  <meta property="og:title" content="Claudio Marcelly | E-commerce" />
+  <meta property="og:description" content="Lance ta boutique en ligne : guide gratuit, formation dropshipping, création Shopify et coaching." />
   <meta property="og:image" content="https://marcellyclaudio2623.github.io/Linkinbio/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -328,6 +328,12 @@
     .lien--instagram .lien__icone { background: var(--jaune);      color: var(--encre); }
     .lien--linkedin  .lien__icone { background: var(--bleu);       color: var(--encre); }
     .lien--email     .lien__icone { background: var(--rouge-fort); color: #fff; }
+    .lien--ambassadeurs .lien__icone { background: #25D366;        color: var(--encre); }
+    /* Offres Chariow */
+    .lien--guide     .lien__icone { background: #25D366;           color: var(--encre); }
+    .lien--shopify   .lien__icone { background: var(--bleu);       color: var(--encre); }
+    .lien--coaching  .lien__icone { background: var(--rouge-fort); color: #fff; }
+    .lien--ebook     .lien__icone { background: var(--jaune);      color: var(--encre); }
 
     /* WhatsApp direct (tout en haut) : carte verte, numéro dédié bien visible */
     .lien--direct::before { background: #25D366; }
@@ -382,16 +388,16 @@
     }
 
     /* =========================================================
-       6. RÉSERVER UN APPEL : carte, formulaire d'éligibilité, résultat
+       6. GRANDES CARTES : formation, appel (formulaire), affiliation
        ========================================================= */
-    .appel {
+    .offre {
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
-    .appel .label { margin-bottom: 2px; }
+    .offre .label { margin-bottom: 2px; }
 
-    .appel__carte {
+    .offre__carte {
       position: relative;
       isolation: isolate;
       display: flex;
@@ -400,7 +406,7 @@
       padding: 20px 18px;
       margin-right: var(--ombre);
     }
-    .appel__carte::before {                /* la carte */
+    .offre__carte::before {                /* la carte */
       content: "";
       position: absolute;
       inset: 0;
@@ -409,7 +415,7 @@
       border: var(--bord) solid var(--encre);
       border-radius: var(--rayon);
     }
-    .appel__carte::after {                 /* son ombre en points */
+    .offre__carte::after {                 /* son ombre en points */
       content: "";
       position: absolute;
       inset: 0;
@@ -431,179 +437,14 @@
     }
     .pastille--bleu { background: var(--bleu); }
 
-    /* Boutons empilés (carte « Création vidéo ») */
-    .appel__actions { display: grid; gap: 12px; }
-
-    /* Aperçu 9:16 + texte de la carte « Formation vidéo » */
-    .formation__intro {
-      display: grid;
-      grid-template-columns: 84px minmax(0, 1fr);
-      gap: 14px;
-      align-items: center;
-    }
-    .formation__texte {
-      display: grid;
-      gap: 8px;
-      min-width: 0;
-    }
-    .formation__preuve {
-      font-size: 0.75rem;
-      line-height: 1.35;
-      text-transform: none;
-    }
-    .apercu {
-      display: grid;
-      justify-items: center;
-      gap: 4px;
-    }
-    .apercu figcaption {
-      font-size: 0.6875rem;
-      text-transform: none;
-    }
-    .apercu__ecran,
-    .apercu video {
-      width: 84px;
-      aspect-ratio: 9 / 16;
-      border: var(--bord) solid var(--encre);
-      border-radius: 12px;
-      box-shadow: 3px 3px 0 var(--encre);
-      overflow: hidden;
-      display: block;
-      object-fit: cover;
-    }
-    .apercu__ecran {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 3px;
-      padding: 12px 6px 18px;
-      background-color: #0F172A;
-      background-image:
-        linear-gradient(rgba(124, 200, 242, 0.14) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(124, 200, 242, 0.14) 1px, transparent 1px);
-      background-size: 12px 12px;
-      color: #fff;
-      text-align: center;
-      user-select: none;
-    }
-    .apercu__barre {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 4px;
-      background: var(--rouge);
-      transform-origin: left center;
-      animation: apercu-barre 3.6s ease-in-out infinite;
-    }
-    .apercu__ligne {
-      font-weight: 800;
-      font-size: 0.6875rem;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-      animation: apercu-texte 3.6s var(--ressort) infinite;
-    }
-    .apercu__ligne--2 { animation-delay: 140ms; }
-    .apercu__mot {
-      margin-top: 2px;
-      padding: 2px 5px;
-      border-radius: 4px;
-      background: var(--rouge-fort);
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.6875rem;
-      line-height: 1.1;
-      animation: apercu-mot 3.6s var(--ressort) infinite;
-    }
-    .apercu__lecture {
-      position: absolute;
-      right: 6px;
-      bottom: 6px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: var(--jaune);
-      color: var(--encre);
-      display: grid;
-      place-items: center;
-      font-size: 0.5rem;
-    }
-    @keyframes apercu-barre {
-      0% { transform: scaleX(0.08); }
-      75%, 100% { transform: scaleX(1); }
-    }
-    @keyframes apercu-texte {
-      0%, 8% { opacity: 0; translate: 0 6px; scale: 0.92; }
-      22%, 85% { opacity: 1; translate: 0 0; scale: 1; }
-      95%, 100% { opacity: 0; translate: 0 -4px; scale: 0.96; }
-    }
-    @keyframes apercu-mot {
-      0%, 20% { opacity: 0; scale: 0.7; rotate: -4deg; }
-      35%, 85% { opacity: 1; scale: 1; rotate: -2deg; }
-      95%, 100% { opacity: 0; scale: 0.9; rotate: 0deg; }
-    }
-
-    /* Étapes numérotées (paiement de la formation) */
-    .etapes {
-      display: grid;
-      gap: 10px;
-      padding: 14px 14px 14px 2.2em;
-      border: 2px dashed var(--motif);
-      border-radius: 12px;
-      line-height: 1.4;
-    }
-    .etapes li::marker { color: var(--rouge-fort); font-family: var(--mono); font-weight: 600; }
-    .etapes a { color: var(--rouge-fort); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
-
-    /* Formulaire d'envoi de la capture de paiement */
-    .formulaire--paiement { margin-top: 0; gap: 16px; }
-    .champ input[type="file"] { padding: 10px; font-size: 0.9375rem; cursor: pointer; }
-    .paiement__etat {
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--papier);
-      font-weight: 700;
-      line-height: 1.4;
-    }
-    .paiement__etat.est-ok { background: var(--jaune); }
-
-    /* Numéro à payer : affiché seulement après le choix du moyen de paiement */
-    .moyen-info {
-      display: grid;
-      gap: 10px;
-      padding: 14px;
-      border: var(--bord) solid var(--encre);
-      border-radius: 12px;
-      background: var(--jaune);
-      line-height: 1.4;
-    }
-    .moyen-info[hidden] { display: none; }
-    .moyen-info--autre { background: var(--bleu); }
-    .moyen-info > * { min-width: 0; }
-    .moyen-info__label { display: block; margin-bottom: 2px; font: 700 0.8125rem/1.2 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; }
-    .moyen-info__etapes { display: grid; gap: 6px; padding-left: 1.3em; }
-    .moyen-info__etapes li::marker { font-family: var(--mono); font-weight: 700; }
-    .moyen-info__numero {
-      font: 800 1.5rem/1.1 var(--mono);
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-    }
-    .moyen-info .bouton { min-height: 46px; box-shadow: 3px 3px 0 var(--encre); }
-    .moyen-info a:not(.bouton) { color: var(--encre); font-weight: 700; overflow-wrap: anywhere; }
-    .paiement__suite { display: grid; gap: 16px; }
-    .paiement__suite[hidden] { display: none; }
-    .paiement__etat.est-erreur { background: var(--encre); color: #fff; }
-
-    .appel__titre {
+    .offre__titre {
       font-weight: 800;
       font-size: 1.375rem;
       line-height: 1.15;
       letter-spacing: -0.02em;
     }
-    .appel__texte { color: var(--encre); }
-    .appel__intro { display: grid; gap: 12px; }
+    .offre__texte { color: var(--encre); }
+    .offre__intro { display: grid; gap: 12px; }
 
     /* Gros bouton rouge, ombre noire pleine qui s'écrase à l'appui */
     .bouton {
@@ -624,15 +465,15 @@
       box-shadow: 4px 4px 0 var(--encre);
       transition: transform 160ms var(--doux), box-shadow 160ms var(--doux);
     }
-    .bouton--clair { background: var(--carte); color: var(--encre); }
     @media (hover: hover) {
       .bouton:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--encre); }
     }
+    .bouton--clair { background: var(--carte); color: var(--encre); }
     .bouton:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--encre); transition-duration: 80ms; }
     .bouton:focus-visible { outline: 3px dashed var(--rouge); outline-offset: 4px; }
     .bouton--clair:focus-visible { outline-color: var(--encre); }
 
-    /* Lien discret ("Modifier mes réponses") */
+    /* Lien discret (« Passer » du sondage) */
     .bouton-texte {
       align-self: center;
       padding: 8px;
@@ -751,6 +592,16 @@
       color: var(--gris);
     }
 
+    /* Message d'erreur sous le bouton d'envoi */
+    .formulaire__erreur {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--encre);
+      color: #fff;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
     /* --- Résultat --- */
     .resultat {
       display: flex;
@@ -769,13 +620,6 @@
       font-size: 0.875rem;
     }
     .resultat__statut--ok  { background: var(--jaune); color: var(--encre); }
-    .resultat__statut--non { background: var(--encre); color: #fff; }
-    .resultat__raisons {
-      display: grid;
-      gap: 6px;
-      padding-left: 1.1em;
-    }
-    .resultat__raisons li::marker { color: var(--rouge); }
     .resultat__actions { display: grid; gap: 12px; }
 
     /* =========================================================
@@ -939,7 +783,7 @@
 
     /* =========================================================
        BANNIÈRE « NOS OFFRES » : bandeau rouge qui défile, chaque offre
-       est un lien (formation, IA & PME, LLC). Pause au toucher / survol.
+       est un lien vers Chariow. Pause au toucher / survol.
        ========================================================= */
     .banniere {
       margin-right: 6px;
@@ -990,8 +834,8 @@
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
-    .banniere__offre[data-offre="ia"] .banniere__badge { background: #25D366; }
-    .banniere__offre[data-offre="llc"] .banniere__badge { background: var(--bleu); }
+    .banniere__offre[data-offre="guide"] .banniere__badge { background: #25D366; }
+    .banniere__offre[data-offre="shopify"] .banniere__badge { background: var(--bleu); }
     @keyframes defile { to { transform: translateX(-50%); } }
 
     /* =========================================================
@@ -1004,7 +848,6 @@
       .lien:hover, .lien:active, .lien:hover .lien__icone,
       .bouton:hover, .bouton:active, .choix input:checked + span { transform: none; }
       .lien:hover::after, .lien:active::after { transform: translate(var(--ombre), var(--ombre)); }
-      .apercu__barre, .apercu__ligne, .apercu__mot { animation: none; }
       .sondage, .sondage.est-partie { animation: none; }
       .sondage__choix button { transition: none; }
       .sondage__choix button:hover, .sondage__choix button:active { transform: none; }
@@ -1023,28 +866,31 @@
   <main class="page">
 
     <!-- =====================================================
-         BANNIÈRE « NOS OFFRES » (défilante)
-         - Chaque <li> = une offre qui défile, avec son lien : #formation
-           (ouvre l'inscription), ia/ (page IA), #appel-llc (ouvre le test
-           d'éligibilité). Ajoutez ou retirez des <li>.
+         BANNIÈRE « MES OFFRES » (défilante)
+         - Chaque <li> = une offre e-commerce, avec son lien Chariow.
+           Ajoutez ou retirez des <li>.
          - <strong> = mots en jaune. Le script recopie la liste tout seul
            pour un défilement sans coupure et règle la vitesse.
          - Le défilement s'arrête au toucher, au survol et au clavier.
          ===================================================== -->
-    <nav class="banniere reveal" style="--d: 0" id="banniere-offres" aria-label="Nos offres">
+    <nav class="banniere reveal" style="--d: 0" id="banniere-offres" aria-label="Mes offres e-commerce">
       <div class="banniere__fenetre"><div class="banniere__piste">
         <ul class="banniere__lot">
-          <li><a class="banniere__offre" data-offre="formation" href="#formation" data-reaction="content pointe">
+          <li><a class="banniere__offre" data-offre="guide" href="https://claudiomarcelly.mychariow.co/prd_k66xt8hc" target="_blank" rel="noopener noreferrer" data-reaction="content pointe">
+            <span class="banniere__badge">Gratuit</span>
+            <span>🎁 7 vérifications avant de te lancer · <strong>guide PDF</strong> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+          </a></li>
+          <li><a class="banniere__offre" data-offre="formation" href="https://claudiomarcelly.mychariow.co/ecom" target="_blank" rel="noopener noreferrer" data-reaction="insiste pointe">
             <span class="banniere__badge">Formation</span>
-            <span>🎬 Crée des vidéos animées comme les miennes · <strong>1&nbsp;h&nbsp;30 · 100&nbsp;000&nbsp;Ar</strong> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+            <span>🎓 Lance ta boutique en dropshipping · <strong>4 sessions avec moi</strong> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
           </a></li>
-          <li><a class="banniere__offre" data-offre="ia" href="ia/" data-reaction="malin pointe">
-            <span class="banniere__badge">Entrepreneurs &amp; PME</span>
-            <span>🤖 Automatise ton entreprise avec l'IA · <strong>appel gratuit 20&nbsp;min</strong> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+          <li><a class="banniere__offre" data-offre="shopify" href="https://claudiomarcelly.mychariow.co/prd_p7x6lppg" target="_blank" rel="noopener noreferrer" data-reaction="malin pointe">
+            <span class="banniere__badge">Shopify</span>
+            <span>🛍️ Je crée ta boutique, <strong>prête à vendre</strong> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
           </a></li>
-          <li><a class="banniere__offre" data-offre="llc" href="#appel-llc" data-reaction="insiste pointe">
-            <span class="banniere__badge">LLC</span>
-            <span>🇺🇸 Ta LLC américaine pour encaisser avec <strong>Stripe &amp; PayPal</strong> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+          <li><a class="banniere__offre" data-offre="affiliation" href="https://claudiomarcelly.mychariow.co/affiliation" target="_blank" rel="noopener noreferrer" data-reaction="content pointe">
+            <span class="banniere__badge">Affiliation</span>
+            <span>🤝 Recommande mes offres · <strong>touche une commission</strong> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
           </a></li>
         </ul>
       </div></div>
@@ -1492,9 +1338,8 @@
            (theme--jaune, theme--bleu, theme--encre, theme--rouge, ou rien = blanc) -->
       <ul class="themes reveal" style="--d: 2" aria-label="Mes thèmes">
         <li class="theme theme--jaune">E-commerce</li>
-        <li class="theme theme--encre">Tech &amp; IA</li>
-        <li class="theme theme--bleu">Création Vidéo</li>
-        <li class="theme">Marketing Digital</li>
+        <li class="theme theme--encre">Dropshipping</li>
+        <li class="theme theme--bleu">Boutique Shopify</li>
       </ul>
     </header>
 
@@ -1517,39 +1362,102 @@
     </nav>
 
     <!-- =====================================================
-         RÉSERVER UN APPEL
-         Le formulaire vérifie l'éligibilité dans le navigateur. Une personne
-         éligible n'obtient PAS de lien Calendly sur la page : sa demande
-         arrive dans la feuille Google (Statut « À vérifier »). Claudio choisit
-         « Validé » et le script Google lui envoie par email un lien de
-         réservation valable une seule fois (ou « Refusé » : email poli).
-         - Critères : une réponse (bouton ou ligne du menu déroulant) avec
-           data-bloquant="raison" rend la personne non éligible et affiche
-           la raison. Ajoutez ou retirez l'attribut pour changer les critères.
-           Actuellement : seuls « Indépendant(e) / freelance » et « Chef d'entreprise »
-           sont éligibles (le script Google applique aussi cette règle).
-         - Historique : data-historique = l'URL de l'application Web Google
-           Apps Script (voir outils/historique-google-sheets.gs). Chaque envoi
-           ajoute alors une ligne dans la feuille Google Sheets. Vide = rien
-           n'est envoyé ni enregistré.
+         GUIDE GRATUIT (Chariow)
          ===================================================== -->
-    <section class="appel" aria-labelledby="titre-appel" id="appel-llc">
-      <h2 class="label reveal" id="titre-appel" style="--d: 3">// Réserver un appel</h2>
+    <nav class="liens" aria-labelledby="titre-guide">
+      <h2 class="label reveal" id="titre-guide" style="--d: 3">// Commence gratuitement</h2>
 
-      <div class="appel__carte reveal" style="--d: 4">
+      <a class="lien lien--guide reveal" style="--d: 3" data-reaction="content pointe"
+         href="https://claudiomarcelly.mychariow.co/prd_k66xt8hc"
+         target="_blank" rel="noopener noreferrer">
+        <span class="lien__icone" aria-hidden="true"><i class="fa-solid fa-gift"></i></span>
+        <span class="lien__texte">
+          <span class="lien__titre">7 vérifications avant de dépenser 1&nbsp;€</span>
+          <span class="lien__info">// guide dropshipping gratuit · PDF de 15 pages</span>
+        </span>
+        <i class="fa-solid fa-arrow-right lien__fleche" aria-hidden="true"></i>
+      </a>
+    </nav>
+
+    <!-- =====================================================
+         MES OFFRES E-COMMERCE (boutique Chariow « Claudio Marcelly »)
+         Les prix sont écrits ici à la main : si vous changez un prix ou
+         une promotion sur Chariow, changez-le aussi ici.
+         ===================================================== -->
+    <section class="offre" aria-labelledby="titre-offres" id="offres">
+      <h2 class="label reveal" id="titre-offres" style="--d: 4">// Mes offres e-commerce</h2>
+
+      <!-- Offre mise en avant : la formation -->
+      <div class="offre__carte reveal" style="--d: 4">
+        <span class="pastille">Formation dropshipping · 750&nbsp;000&nbsp;Ar</span>
+        <h3 class="offre__titre">Lance ta boutique en ligne, <em>étape par étape.</em></h3>
+        <p class="offre__texte">27 modules à suivre dans l'ordre, 4 sessions individuelles de 30&nbsp;min avec moi et un accès à vie. Un seul paiement, sans abonnement.</p>
+        <a class="bouton" href="https://claudiomarcelly.mychariow.co/ecom" target="_blank" rel="noopener noreferrer" data-reaction="insiste pointe">
+          <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Voir la formation
+        </a>
+      </div>
+
+      <a class="lien lien--shopify reveal" style="--d: 5" data-reaction="malin pointe"
+         href="https://claudiomarcelly.mychariow.co/prd_p7x6lppg"
+         target="_blank" rel="noopener noreferrer">
+        <span class="lien__icone" aria-hidden="true"><i class="fa-solid fa-store"></i></span>
+        <span class="lien__texte">
+          <span class="lien__titre">Je crée ta boutique Shopify</span>
+          <span class="lien__info">// prête à vendre · 400&nbsp;000&nbsp;Ar</span>
+        </span>
+        <i class="fa-solid fa-arrow-right lien__fleche" aria-hidden="true"></i>
+      </a>
+
+      <a class="lien lien--coaching reveal" style="--d: 6" data-reaction="parle croise parle"
+         href="https://claudiomarcelly.mychariow.co/prd_t80tah6m"
+         target="_blank" rel="noopener noreferrer">
+        <span class="lien__icone" aria-hidden="true"><i class="fa-solid fa-video"></i></span>
+        <span class="lien__texte">
+          <span class="lien__titre">Coaching 1&nbsp;h en visio</span>
+          <span class="lien__info">// on débloque ta boutique · 300&nbsp;000&nbsp;Ar</span>
+        </span>
+        <i class="fa-solid fa-arrow-right lien__fleche" aria-hidden="true"></i>
+      </a>
+
+      <a class="lien lien--ebook reveal" style="--d: 7" data-reaction="surpris pointe"
+         href="https://claudiomarcelly.mychariow.co/ebook-ecommerce"
+         target="_blank" rel="noopener noreferrer">
+        <span class="lien__icone" aria-hidden="true"><i class="fa-solid fa-book-open"></i></span>
+        <span class="lien__texte">
+          <span class="lien__titre">Ebook dropshipping</span>
+          <span class="lien__info">// ta boutique en 8 parties · 96&nbsp;600&nbsp;Ar</span>
+        </span>
+        <i class="fa-solid fa-arrow-right lien__fleche" aria-hidden="true"></i>
+      </a>
+    </section>
+
+    <!-- =====================================================
+         RÉSERVER UN APPEL E-COMMERCE (ouvert à tous les profils)
+         La page ne donne jamais de lien de réservation : la demande arrive
+         dans la feuille Google, onglet APPELS E-COMMERCE (Statut « À
+         vérifier »), dans HubSpot et par email d'alerte. Claudio choisit
+         « Validé » ou « Refusé » et le script Google répond par email.
+         - data-historique = l'URL de l'application Web Google Apps Script
+           (voir outils/historique-google-sheets.gs). Le sondage « D'où
+           viens-tu ? » utilise la même. Vide = rien n'est enregistré.
+         ===================================================== -->
+    <section class="offre" aria-labelledby="titre-appel" id="appel">
+      <h2 class="label reveal" id="titre-appel" style="--d: 8">// Réserver un appel</h2>
+
+      <div class="offre__carte reveal" style="--d: 8">
         <span class="pastille">Appel découverte</span>
-        <div class="appel__intro" id="appel-intro">
-          <h3 class="appel__titre">Un projet e-commerce ? <em>Parlons-en.</em></h3>
-          <p class="appel__texte">Réponds à 6 questions rapides. Si ton profil correspond, je lis ta demande et tu reçois ton lien de réservation par email.</p>
+        <div class="offre__intro" id="appel-intro">
+          <h3 class="offre__titre">Un projet e-commerce&nbsp;? <em>Parlons-en.</em></h3>
+          <p class="offre__texte">Réponds à 6 questions rapides. Je lis ta demande et je te réponds par email pour fixer l'appel.</p>
         </div>
 
-        <button class="bouton" type="button" id="ouvrir-eligibilite"
-                aria-expanded="false" aria-controls="eligibilite" data-reaction="insiste pointe">
-          <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Vérifier mon éligibilité
+        <button class="bouton" type="button" id="ouvrir-appel"
+                aria-expanded="false" aria-controls="demande-appel" data-reaction="insiste pointe">
+          <i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Demander un appel
         </button>
-        <noscript><p class="mention">// Active JavaScript pour vérifier ton éligibilité, ou écris-moi par email.</p></noscript>
+        <noscript><p class="mention">// Active JavaScript pour envoyer ta demande, ou écris-moi par email.</p></noscript>
 
-        <form class="formulaire" id="eligibilite" hidden
+        <form class="formulaire" id="demande-appel" hidden
               data-historique="https://script.google.com/macros/s/AKfycbymTnRgB36dXRCvrnx7UtuOzgURG_a2Chgmoq1mrklRVtax4hCFdq3Xrx5Rg0wfvNEL/exec">
 
           <fieldset class="question" data-resume="Situation">
@@ -1565,14 +1473,14 @@
             <label class="question__titre" for="revenus"><span class="question__num">02</span>Quelle est ta principale source de revenus aujourd'hui&nbsp;?</label>
             <select class="liste" id="revenus" name="revenus" required>
               <option value="" disabled selected>Choisis dans la liste</option>
-              <option data-bloquant="Les appels LLC sont réservés aux chefs d'entreprise et aux freelances.">Salarié(e)</option>
+              <option>Salarié(e)</option>
               <option>Indépendant(e) / freelance</option>
               <option>Chef d'entreprise</option>
-              <option data-bloquant="Les appels LLC sont réservés aux chefs d'entreprise et aux freelances.">Étudiant(e) avec un job ou des revenus</option>
-              <option data-bloquant="Les appels LLC sont réservés aux chefs d'entreprise et aux freelances.">Étudiant(e) sans revenus</option>
-              <option data-bloquant="Les appels LLC sont réservés aux chefs d'entreprise et aux freelances.">Retraité(e)</option>
-              <option data-bloquant="Les appels LLC sont réservés aux chefs d'entreprise et aux freelances.">Sans emploi</option>
-              <option data-bloquant="Les appels LLC sont réservés aux chefs d'entreprise et aux freelances.">Autre</option>
+              <option>Étudiant(e) avec un job ou des revenus</option>
+              <option>Étudiant(e) sans revenus</option>
+              <option>Retraité(e)</option>
+              <option>Sans emploi</option>
+              <option>Autre</option>
             </select>
           </div>
 
@@ -1629,205 +1537,59 @@
             <input type="text" id="site" name="site" tabindex="-1" autocomplete="off" />
           </div>
 
-          <button class="bouton" type="submit">Voir si je suis éligible</button>
+          <button class="bouton" type="submit">Envoyer ma demande</button>
           <p class="mention"><i class="fa-solid fa-lock" aria-hidden="true"></i> // Tes réponses sont transmises à Claudio pour préparer l'appel ou te recontacter, et à Calendly si tu réserves un créneau.</p>
         </form>
 
         <div class="resultat" id="resultat" hidden tabindex="-1" aria-live="polite"></div>
       </div>
 
-      <!-- Textes du résultat (modifiables) -->
-      <template id="modele-eligible">
+      <!-- Message affiché après l'envoi (modifiable) -->
+      <template id="modele-envoye">
         <p class="resultat__statut resultat__statut--ok"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Demande envoyée</p>
-        <h3 class="appel__titre">C'est noté, <span data-champ="prenom"></span> !</h3>
-        <p class="appel__texte">Ton profil correspond. Je lis ta demande et tu reçois à <strong data-champ="email"></strong> ton lien de réservation personnel, sous 24&nbsp;h. Pense à regarder tes spams.</p>
-        <p class="appel__texte">En attendant, avance avec mes contenus gratuits&nbsp;:</p>
+        <h3 class="offre__titre">C'est noté, <span data-champ="prenom"></span>&nbsp;!</h3>
+        <p class="offre__texte">Je lis ta demande et je te réponds à <strong data-champ="email"></strong> sous 24&nbsp;h. Pense à regarder tes spams.</p>
+        <p class="offre__texte">En attendant, avance avec mes contenus gratuits&nbsp;:</p>
         <div class="resultat__actions">
+          <a class="bouton bouton--clair" data-lien="guide" href="#" target="_blank" rel="noopener noreferrer">
+            <i class="fa-solid fa-gift" aria-hidden="true"></i> Télécharger le guide gratuit
+          </a>
           <a class="bouton bouton--clair" data-lien="whatsapp" href="#" target="_blank" rel="noopener noreferrer">
             <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Rejoindre ma chaîne WhatsApp
           </a>
-          <a class="bouton bouton--clair" data-lien="youtube" href="#" target="_blank" rel="noopener noreferrer">
-            <i class="fa-brands fa-youtube" aria-hidden="true"></i> Voir mes vidéos YouTube
-          </a>
         </div>
-      </template>
-
-      <template id="modele-refus">
-        <p class="resultat__statut resultat__statut--non"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> Pas encore éligible</p>
-        <h3 class="appel__titre">Pas tout de suite, <span data-champ="prenom"></span>.</h3>
-        <p class="appel__texte">Les appels sont réservés aux profils prêts à se lancer. Ce qui bloque pour l'instant :</p>
-        <ul class="resultat__raisons" data-champ="raisons"></ul>
-        <p class="appel__texte">En attendant, avance avec mes contenus gratuits :</p>
-        <div class="resultat__actions">
-          <a class="bouton bouton--clair" data-lien="whatsapp" href="#" target="_blank" rel="noopener noreferrer">
-            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Rejoindre ma chaîne WhatsApp
-          </a>
-          <a class="bouton bouton--clair" data-lien="youtube" href="#" target="_blank" rel="noopener noreferrer">
-            <i class="fa-brands fa-youtube" aria-hidden="true"></i> Voir mes vidéos YouTube
-          </a>
-        </div>
-        <button class="bouton-texte" type="button" data-action="modifier">Modifier mes réponses</button>
       </template>
     </section>
 
     <!-- =====================================================
-         IA & AUTOMATISATION : carte qui mène vers la page ia/
-         (appel gratuit de 20 min pour entrepreneurs et PME)
+         AFFILIATION CHARIOW : page publique du programme. La personne y
+         crée son compte affilié et obtient son lien. Les commissions se
+         règlent dans Chariow (Affiliation), pas ici.
          ===================================================== -->
-    <section class="appel" aria-labelledby="titre-ia">
-      <h2 class="label reveal" id="titre-ia" style="--d: 5">// IA &amp; automatisation</h2>
+    <section class="offre" aria-labelledby="titre-affiliation" id="affiliation">
+      <h2 class="label reveal" id="titre-affiliation" style="--d: 8">// Affiliation Chariow</h2>
 
-      <div class="appel__carte reveal" style="--d: 5">
-        <span class="pastille">Réservé aux entrepreneurs &amp; PME · 20&nbsp;min</span>
-        <h3 class="appel__titre">Arrête de tout faire <em>à la main.</em></h3>
-        <p class="appel__texte">Commandes WhatsApp, factures, relances, réponses aux clients&nbsp;: on automatise avec l'IA ce qui te fait perdre du temps.</p>
-        <a class="bouton" href="ia/" data-reaction="malin pointe">
-          <i class="fa-solid fa-robot" aria-hidden="true"></i> Découvrir l'appel IA &amp; automatisation
+      <div class="offre__carte reveal" style="--d: 8">
+        <span class="pastille pastille--bleu">Programme d'affiliation</span>
+        <h3 class="offre__titre">Recommande mes offres, <em>touche une commission.</em></h3>
+        <p class="offre__texte">Crée ton compte affilié, partage ton lien et gagne une commission sur chaque vente faite grâce à toi.</p>
+        <a class="bouton" href="https://claudiomarcelly.mychariow.co/affiliation" target="_blank" rel="noopener noreferrer" data-reaction="content pointe">
+          <i class="fa-solid fa-handshake" aria-hidden="true"></i> Devenir affilié
         </a>
       </div>
-    </section>
 
-    <!-- =====================================================
-         FORMATION VIDÉO (payante) : réservation après vérification du paiement
-         - Tarif et moyens de paiement : modifiez-les ici ET dans la
-           description de l'événement Calendly.
-         - La page n'affiche JAMAIS l'adresse Calendly de la formation.
-           Claudio vérifie le paiement (onglet PAIEMENTS, colonne Statut →
-           « Validé ») et le script Google envoie alors par email un lien
-           de réservation Calendly valable une seule fois.
-         ===================================================== -->
-    <section class="appel" aria-labelledby="titre-video" id="formation">
-      <h2 class="label reveal" id="titre-video" style="--d: 5">// Formation vidéo</h2>
-
-      <div class="appel__carte reveal" style="--d: 5">
-        <span class="pastille pastille--bleu">Formation 1&nbsp;h&nbsp;30 · 100&nbsp;000&nbsp;Ar</span>
-        <h3 class="appel__titre">Des vidéos comme les miennes&nbsp;? <em>Je t'apprends.</em></h3>
-
-        <div class="formation__intro">
-          <!-- Aperçu du style enseigné (animation en CSS, aucun fichier à charger).
-               Pour une vraie vidéo : remplacez le contenu de <figure> par
-               <video src="apercu.mp4" poster="apercu.jpg" autoplay loop muted playsinline></video>
-               (9:16, quelques secondes, moins de 3 Mo). -->
-          <figure class="apercu">
-            <div class="apercu__ecran" role="img" aria-label="Aperçu animé : titres qui apparaissent, mot clé en rouge et barre de progression, comme dans mes vidéos">
-              <span class="apercu__barre" aria-hidden="true"></span>
-              <span class="apercu__ligne apercu__ligne--1" aria-hidden="true">Lance ta</span>
-              <span class="apercu__ligne apercu__ligne--2" aria-hidden="true">boutique</span>
-              <span class="apercu__mot" aria-hidden="true">en 30&nbsp;s</span>
-              <span class="apercu__lecture" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
-            </div>
-            <figcaption class="label">// aperçu</figcaption>
-          </figure>
-          <div class="formation__texte">
-            <p class="appel__texte">Apprends en 1&nbsp;h&nbsp;30, en visio, à créer des vidéos explicatives animées pour TikTok, Reels et Shorts.</p>
-            <p class="label formation__preuve">// Format 100&nbsp;% pratique · Code &amp; Animation</p>
-          </div>
-        </div>
-
-        <!-- MAINTENANCE : pour fermer les inscriptions, décommentez ce <p>
-             et ajoutez hidden sur le bouton id="ouvrir-formation".
-        <p class="paiement__etat est-ok" id="paiement-maintenance">
-          <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
-          Inscriptions en cours de mise à jour. Reviens très bientôt&nbsp;!
-        </p> -->
-
-        <!-- Un seul bouton, comme la carte « Appel découverte » :
-             les étapes et le formulaire de paiement s'ouvrent au clic -->
-        <button class="bouton" type="button" id="ouvrir-formation"
-                aria-expanded="false" aria-controls="formation-inscription" data-reaction="content pointe">
-          <i class="fa-solid fa-clapperboard" aria-hidden="true"></i> M'inscrire à la formation
-        </button>
-
-        <div class="appel__intro" id="formation-inscription" hidden>
-        <ol class="etapes">
-          <li>Choisis ton moyen de paiement&nbsp;: le numéro où envoyer <strong>100&nbsp;000&nbsp;Ar</strong> s'affiche.</li>
-          <li>Après le paiement, envoie la capture et la référence avec le formulaire.</li>
-          <li>Je vérifie ton paiement, puis tu reçois par email <strong>ton lien de réservation personnel</strong> (sous 24&nbsp;h).</li>
-        </ol>
-
-        <!-- Envoi de la capture : enregistrée dans le Google Drive de Claudio
-             (dossier privé) + une ligne dans l'onglet PAIEMENTS du tableau.
-             Aucun lien de réservation ici : il part par email après vérification. -->
-        <form class="formulaire formulaire--paiement" id="paiement">
-          <fieldset class="question">
-            <legend>Comment veux-tu payer&nbsp;?</legend>
-            <div class="choix">
-              <label><input type="radio" name="moyen" value="Orange Money" required /><span>Orange Money</span></label>
-              <label><input type="radio" name="moyen" value="MVola" /><span>MVola</span></label>
-              <label><input type="radio" name="moyen" value="Transfert depuis l'étranger" /><span>Je suis à l'étranger</span></label>
-              <label><input type="radio" name="moyen" value="Virement bancaire" /><span>Je n'ai ni l'un ni l'autre</span></label>
-            </div>
-          </fieldset>
-
-          <!-- Numéros de paiement : modifiez-les ici (data-numero = ce qui est copié) -->
-          <div class="moyen-info" data-moyen="Orange Money" hidden>
-            <p>Envoie <strong>100&nbsp;000&nbsp;Ar</strong> par Orange Money au nom de <strong>Claudio Marcelly</strong>&nbsp;:</p>
-            <p class="moyen-info__numero">032&nbsp;79&nbsp;100&nbsp;07</p>
-            <button class="bouton bouton--clair" type="button" data-copier="0327910007"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copier le numéro</button>
-          </div>
-          <div class="moyen-info" data-moyen="MVola" hidden>
-            <p>Envoie <strong>100&nbsp;000&nbsp;Ar</strong> par MVola au nom de <strong>Claudio Marcelly</strong>&nbsp;:</p>
-            <p class="moyen-info__numero">034&nbsp;22&nbsp;337&nbsp;84</p>
-            <button class="bouton bouton--clair" type="button" data-copier="0342233784"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copier le numéro</button>
-          </div>
-          <div class="moyen-info moyen-info--autre" data-moyen="Transfert depuis l'étranger" hidden>
-            <p><strong>Tu es hors de Madagascar&nbsp;?</strong> Paie avec une application de transfert vers le mobile money malgache, par exemple <strong>Taptap Send</strong>&nbsp;:</p>
-            <ol class="moyen-info__etapes">
-              <li>Choisis le pays <strong>Madagascar</strong>, puis <strong>MVola</strong> ou <strong>Orange Money</strong> (selon ce que l'application propose).</li>
-              <li>Envoie au nom de <strong>Claudio Marcelly</strong>, sur l'un de ces numéros&nbsp;:</li>
-            </ol>
-            <p class="moyen-info__numero"><span class="moyen-info__label">MVola</span>034&nbsp;22&nbsp;337&nbsp;84</p>
-            <button class="bouton bouton--clair" type="button" data-copier="+261342233784"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copier le numéro MVola</button>
-            <p class="moyen-info__numero"><span class="moyen-info__label">Orange Money</span>032&nbsp;79&nbsp;100&nbsp;07</p>
-            <button class="bouton bouton--clair" type="button" data-copier="+261327910007"><i class="fa-regular fa-copy" aria-hidden="true"></i> Copier le numéro Orange Money</button>
-            <p>Le montant <strong>reçu</strong> doit être de <strong>100&nbsp;000&nbsp;Ar</strong> (les frais de l'application sont à ta charge). Ensuite, envoie la capture du transfert ci-dessous.</p>
-          </div>
-          <div class="moyen-info moyen-info--autre" data-moyen="Virement bancaire" hidden>
-            <p><strong>Pas d'Orange Money ni de MVola&nbsp;?</strong> Envoie-moi un WhatsApp ou un email&nbsp;: on trouve une autre solution, ou je t'envoie mes coordonnées pour un <strong>virement bancaire</strong>.</p>
-            <!-- Numéro WhatsApp : +1 603 799 0138 (dans le lien wa.me, sans + ni espaces) -->
-            <a class="bouton" id="moyen-whatsapp" href="https://wa.me/16037990138?text=Bonjour%20Claudio%2C%20je%20veux%20m%27inscrire%20%C3%A0%20la%20formation%20vid%C3%A9o%20%28100%20000%20Ar%29%20mais%20je%20n%27ai%20ni%20Orange%20Money%20ni%20MVola.%20Quelle%20autre%20solution%20est%20possible%20%3F%20%28virement%20bancaire%20%3F%29" target="_blank" rel="noopener noreferrer">
-              <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> M'envoyer un WhatsApp
-            </a>
-            <a class="bouton bouton--clair" id="moyen-ecrire"
-               href="mailto:claudiomarcellyb@gmail.com?subject=Formation%20vid%C3%A9o%20%3A%20autre%20moyen%20de%20paiement&body=Bonjour%20Claudio%2C%0A%0AJe%20veux%20m'inscrire%20%C3%A0%20la%20formation%20vid%C3%A9o%20(100%20000%20Ar)%20mais%20je%20n'ai%20ni%20Orange%20Money%20ni%20MVola.%0AJe%20suis%20dans%20ce%20pays%20%3A%20%0AJe%20peux%20payer%20par%20(virement%20bancaire%2C%20autre)%20%3A%20%0A%0AMerci%20!">
-              <i class="fa-solid fa-envelope" aria-hidden="true"></i> M'écrire un email
-            </a>
-            <p>WhatsApp&nbsp;: <a href="https://wa.me/16037990138?text=Bonjour%20Claudio%2C%20je%20veux%20m%27inscrire%20%C3%A0%20la%20formation%20vid%C3%A9o%20%28100%20000%20Ar%29%20mais%20je%20n%27ai%20ni%20Orange%20Money%20ni%20MVola.%20Quelle%20autre%20solution%20est%20possible%20%3F%20%28virement%20bancaire%20%3F%29" target="_blank" rel="noopener noreferrer">+1&nbsp;603&nbsp;799&nbsp;0138</a> · Email&nbsp;: <a href="mailto:claudiomarcellyb@gmail.com">claudiomarcellyb@gmail.com</a>. Après ton virement, reviens ici pour envoyer le reçu.</p>
-          </div>
-
-          <div class="paiement__suite" id="paiement-suite" hidden>
-          <div class="champ">
-            <label for="p-prenom">Ton prénom</label>
-            <input type="text" id="p-prenom" name="prenom" autocomplete="given-name" required />
-          </div>
-          <div class="champ">
-            <label for="p-email">Ton email</label>
-            <input type="email" id="p-email" name="email" autocomplete="email" inputmode="email" required />
-          </div>
-          <div class="champ">
-            <label for="p-numero" id="p-numero-titre">Numéro utilisé pour payer</label>
-            <input type="tel" id="p-numero" name="numero" autocomplete="tel" inputmode="tel" required />
-          </div>
-          <div class="champ">
-            <label for="p-reference">Référence de la transaction</label>
-            <input type="text" id="p-reference" name="reference" autocomplete="off" autocapitalize="characters"
-                   minlength="4" maxlength="60" placeholder="Dans le SMS de confirmation" required />
-          </div>
-          <div class="champ">
-            <label for="p-capture">Capture du paiement</label>
-            <input type="file" id="p-capture" name="capture" accept="image/*" required />
-          </div>
-          <div class="sr-only" aria-hidden="true">
-            <label for="p-site">Ne pas remplir</label>
-            <input type="text" id="p-site" name="site" tabindex="-1" autocomplete="off" />
-          </div>
-          <button class="bouton" type="submit">Envoyer la capture</button>
-          <p class="mention"><i class="fa-solid fa-lock" aria-hidden="true"></i> // Ta capture est enregistrée en privé : seul Claudio peut la voir.</p>
-          </div>
-        </form>
-        <p class="paiement__etat" id="paiement-etat" role="status" aria-live="polite" hidden></p>
-        </div>
-      </div>
+      <!-- Communauté WhatsApp des ambassadeurs (à ne pas confondre avec la
+           chaîne WhatsApp de la section « Mes réseaux ») -->
+      <a class="lien lien--ambassadeurs reveal" style="--d: 9" data-reaction="content salue"
+         href="https://chat.whatsapp.com/DFfU9nXx3ZQFTI4Iex2WJ6"
+         target="_blank" rel="noopener noreferrer">
+        <span class="lien__icone" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
+        <span class="lien__texte">
+          <span class="lien__titre">Communauté des ambassadeurs</span>
+          <span class="lien__info">// rejoins le groupe WhatsApp</span>
+        </span>
+        <i class="fa-solid fa-arrow-right lien__fleche" aria-hidden="true"></i>
+      </a>
     </section>
 
     <!-- =====================================================
@@ -1839,10 +1601,10 @@
          Poses : repos, croise, pointe, salue.
          ===================================================== -->
     <nav class="liens" aria-labelledby="titre-reseaux">
-      <h2 class="label reveal" id="titre-reseaux" style="--d: 5">// Mes réseaux</h2>
+      <h2 class="label reveal" id="titre-reseaux" style="--d: 9">// Mes réseaux</h2>
 
       <!-- Chaîne WhatsApp -->
-      <a class="lien lien--whatsapp reveal" style="--d: 6" data-reaction="parle repos parle"
+      <a class="lien lien--whatsapp reveal" style="--d: 10" data-reaction="parle repos parle"
          href="https://whatsapp.com/channel/0029VbE1RgAFSAswvhjujX30"
          target="_blank" rel="noopener noreferrer">
         <span class="lien__icone" aria-hidden="true"><i class="fa-brands fa-whatsapp"></i></span>
@@ -1854,19 +1616,19 @@
       </a>
 
       <!-- YouTube -->
-      <a class="lien lien--youtube reveal" style="--d: 7" data-reaction="surpris pointe"
+      <a class="lien lien--youtube reveal" style="--d: 11" data-reaction="surpris pointe"
          href="https://www.youtube.com/@claudiocodemg"
          target="_blank" rel="noopener noreferrer">
         <span class="lien__icone" aria-hidden="true"><i class="fa-brands fa-youtube"></i></span>
         <span class="lien__texte">
           <span class="lien__titre">YouTube</span>
-          <span class="lien__info">// Code &amp; IA avec Claudio</span>
+          <span class="lien__info">// mes vidéos</span>
         </span>
         <i class="fa-solid fa-arrow-right lien__fleche" aria-hidden="true"></i>
       </a>
 
       <!-- TikTok -->
-      <a class="lien lien--tiktok reveal" style="--d: 8" data-reaction="malin pointe"
+      <a class="lien lien--tiktok reveal" style="--d: 12" data-reaction="malin pointe"
          href="https://www.tiktok.com/@claudiomarcelly"
          target="_blank" rel="noopener noreferrer">
         <span class="lien__icone" aria-hidden="true"><i class="fa-brands fa-tiktok"></i></span>
@@ -1878,7 +1640,7 @@
       </a>
 
       <!-- Instagram -->
-      <a class="lien lien--instagram reveal" style="--d: 9" data-reaction="content croise"
+      <a class="lien lien--instagram reveal" style="--d: 13" data-reaction="content croise"
          href="https://www.instagram.com/marcellyclaudio/"
          target="_blank" rel="noopener noreferrer">
         <span class="lien__icone" aria-hidden="true"><i class="fa-brands fa-instagram"></i></span>
@@ -1894,10 +1656,10 @@
          CATÉGORIE : PRO & CONTACT
          ===================================================== -->
     <nav class="liens" aria-labelledby="titre-pro">
-      <h2 class="label reveal" id="titre-pro" style="--d: 10">// Pro &amp; contact</h2>
+      <h2 class="label reveal" id="titre-pro" style="--d: 14">// Pro &amp; contact</h2>
 
       <!-- LinkedIn -->
-      <a class="lien lien--linkedin reveal" style="--d: 11" data-reaction="parle croise parle"
+      <a class="lien lien--linkedin reveal" style="--d: 15" data-reaction="parle croise parle"
          href="https://www.linkedin.com/in/cbmarcelly/"
          target="_blank" rel="noopener noreferrer">
         <span class="lien__icone" aria-hidden="true"><i class="fa-brands fa-linkedin-in"></i></span>
@@ -1909,7 +1671,7 @@
       </a>
 
       <!-- Email -->
-      <a class="lien lien--email reveal" style="--d: 12" data-reaction="question salue"
+      <a class="lien lien--email reveal" style="--d: 16" data-reaction="question salue"
          href="mailto:claudiomarcellyb@gmail.com">
         <span class="lien__icone" aria-hidden="true"><i class="fa-solid fa-envelope"></i></span>
         <span class="lien__texte">
@@ -1923,7 +1685,7 @@
     <!-- =====================================================
          PIED DE PAGE
          ===================================================== -->
-    <footer class="pied label reveal" style="--d: 13">
+    <footer class="pied label reveal" style="--d: 17">
       <p>© 2026 Claudio Marcelly</p>
     </footer>
 
@@ -1933,8 +1695,8 @@
        SONDAGE « D'où viens-tu ? »
        Apparaît en bas de l'écran après 4 s ou au premier défilement,
        une seule fois par visiteur, sans bloquer la page. La réponse est
-       enregistrée dans l'onglet SONDAGE du tableau Google, et jointe au
-       formulaire (tableau, HubSpot, Calendly) si la personne le remplit.
+       enregistrée dans l'onglet SONDAGE du tableau Google, et jointe à la
+       demande d'appel si la personne la remplit.
        Un lien qui contient ?src=tiktok (ou utm_source=tiktok) donne la
        source directement : la question n'est alors pas posée.
        Pour ajouter une réponse : copiez un bouton et changez data-source.
@@ -2016,13 +1778,13 @@
 
     /* Sondage « D'où viens-tu ? » : posé une seule fois par visiteur.
        La source (réponse au sondage, ou ?src= / utm_source= dans le lien)
-       est gardée dans le navigateur pour être jointe au formulaire, et
-       enregistrée dans l'onglet SONDAGE du tableau (si l'historique est actif). */
+       est gardée dans le navigateur pour être jointe à la demande d'appel, et
+       enregistrée dans l'onglet SONDAGE du tableau (si data-historique est rempli). */
     (function () {
       var sondage = document.getElementById('sondage');
-      var form = document.getElementById('eligibilite');
       var perso = document.getElementById('perso');
       if (!sondage) return;
+      var form = document.getElementById('demande-appel');
       var historique = form ? form.dataset.historique : '';
 
       function lire(cle) { try { return localStorage.getItem(cle) || ''; } catch (e) { return ''; } }
@@ -2100,134 +1862,71 @@
       window.addEventListener('scroll', afficherSondage, { passive: true, once: true });
     })();
 
-    /* Formulaire d'éligibilité : le calcul se fait dans le navigateur.
-       Éligible  → demande enregistrée (on attend la confirmation du script),
-                   puis « Demande envoyée » : le lien part par email après validation.
-       Sinon     → raisons affichées + liens vers les contenus gratuits.
-       Si data-historique est rempli, chaque envoi est aussi enregistré
-       dans la feuille Google Sheets (voir outils/historique-google-sheets.gs). */
+    /* Demande d'appel e-commerce : envoyée au script Google (feuille + HubSpot +
+       email d'alerte). On attend sa réponse « ok » avant d'afficher « Demande
+       envoyée », sinon la demande serait perdue sans que la personne le sache. */
     (function () {
-      var ouvrir = document.getElementById('ouvrir-eligibilite');
-      var form = document.getElementById('eligibilite');
+      var ouvrir = document.getElementById('ouvrir-appel');
+      var form = document.getElementById('demande-appel');
       var resultat = document.getElementById('resultat');
       var intro = document.getElementById('appel-intro');
       if (!ouvrir || !form || !resultat) return;
 
-      var historique = form.dataset.historique;
-
-      // Valeur choisie pour une question (bouton radio ou menu déroulant)
-      function reponse(nom) {
-        return form.elements[nom] ? form.elements[nom].value : '';
-      }
-
-      // Réponse au sondage « D'où viens-tu ? » (vide si la personne ne l'a pas donnée)
-      function sourceVisite() {
-        var source = '';
-        try { source = localStorage.getItem('source-visite') || ''; } catch (e) {}
-        return source;
-      }
-
-      // Non éligible : envoi "sans attendre" (le résultat s'affiche quoi qu'il arrive).
-      // Éligible : on attend la réponse « ok » du script, sinon la demande
-      // serait perdue et la personne attendrait un email qui n'arrive jamais.
-      function enregistrer(prenom, email, raisons, attendre) {
-        if (!historique) return Promise.reject(new Error('pas d\'adresse'));
-        return fetch(historique, {
-          method: 'POST',
-          mode: attendre ? 'cors' : 'no-cors',
-          keepalive: !attendre,
-          body: new URLSearchParams({
-            prenom: prenom,
-            email: email,
-            situation: reponse('situation'),
-            revenus: reponse('revenus'),
-            budget: reponse('budget'),
-            investir: reponse('investir'),
-            temps: reponse('temps'),
-            delai: reponse('delai'),
-            eligible: raisons.length ? 'Non' : 'Oui',
-            raisons: raisons.join(' / '),
-            source: sourceVisite()
-          })
-        }).then(function (rep) {
-          if (!attendre) return;
-          return rep.text().then(function (texte) { if (texte.trim() !== 'ok') throw new Error(texte); });
-        });
-      }
-
-      function afficherFormulaire() {
+      ouvrir.addEventListener('click', function () {
         ouvrir.hidden = true;
         ouvrir.setAttribute('aria-expanded', 'true');
-        intro.hidden = false;
-        resultat.hidden = true;
         form.hidden = false;
         form.querySelector('input').focus();
+      });
+
+      function envoyer(prenom, email) {
+        if (!form.dataset.historique) return Promise.reject(new Error('pas d\'adresse'));
+        var source = '';   // réponse au sondage « D'où viens-tu ? », si elle existe
+        try { source = localStorage.getItem('source-visite') || ''; } catch (e) {}
+        var champs = { type: 'appel_ecommerce', prenom: prenom, email: email, source: source };
+        ['situation', 'revenus', 'budget', 'investir', 'temps', 'delai'].forEach(function (nom) {
+          champs[nom] = form.elements[nom].value;
+        });
+        return fetch(form.dataset.historique, { method: 'POST', body: new URLSearchParams(champs) })
+          .then(function (rep) { return rep.text(); })
+          .then(function (texte) { if (texte.trim() !== 'ok') throw new Error(texte); });
       }
-      ouvrir.addEventListener('click', afficherFormulaire);
 
       // Le navigateur vérifie les champs obligatoires avant d'arriver ici
       form.addEventListener('submit', function (e) {
         e.preventDefault();
+        if (form.elements.site.value) return;   // robot : on ignore
         var prenom = form.elements.prenom.value.trim();
         var email = form.elements.email.value.trim();
-
-        // ":checked" vise aussi bien les boutons cochés que la ligne choisie du menu
-        var raisons = Array.prototype.map.call(
-          form.querySelectorAll('[data-bloquant]:checked'),
-          function (choix) { return choix.dataset.bloquant; }
-        );
-        if (form.elements.site.value) return;   // robot : on ignore
-
-        if (raisons.length) {
-          enregistrer(prenom, email, raisons, false).catch(function () {});
-          montrer(prenom, email, raisons);
-          return;
-        }
         var bouton = form.querySelector('button[type="submit"]');
-        var texteBouton = bouton.innerHTML;
         var erreur = form.querySelector('.formulaire__erreur');
         if (erreur) erreur.remove();
         bouton.disabled = true;
         bouton.textContent = 'Envoi de ta demande…';
-        enregistrer(prenom, email, raisons, true).then(function () {
-          montrer(prenom, email, raisons);
+
+        envoyer(prenom, email).then(function () {
+          montrer(prenom, email);
         }).catch(function () {
           erreur = document.createElement('p');
-          erreur.className = 'paiement__etat est-erreur formulaire__erreur';
+          erreur.className = 'formulaire__erreur';
           erreur.setAttribute('role', 'alert');
           erreur.textContent = 'L\'envoi n\'a pas marché. Vérifie ta connexion et réessaie. Si ça bloque encore, écris à claudiomarcellyb@gmail.com.';
           bouton.insertAdjacentElement('afterend', erreur);
         }).then(function () {
           bouton.disabled = false;
-          bouton.innerHTML = texteBouton;
+          bouton.textContent = 'Envoyer ma demande';
         });
       });
 
-      function montrer(prenom, email, raisons) {
-        var modele = document.getElementById(raisons.length ? 'modele-refus' : 'modele-eligible');
-        var contenu = modele.content.cloneNode(true);
-
+      function montrer(prenom, email) {
+        var contenu = document.getElementById('modele-envoye').content.cloneNode(true);
         contenu.querySelectorAll('[data-champ="prenom"]').forEach(function (n) { n.textContent = prenom; });
-
-        var liste = contenu.querySelector('[data-champ="raisons"]');
-        if (liste) raisons.forEach(function (r) {
-          var li = document.createElement('li');
-          li.textContent = r;
-          liste.appendChild(li);
-        });
-
         contenu.querySelectorAll('[data-champ="email"]').forEach(function (n) { n.textContent = email; });
-
-        // Les liens "contenus gratuits" reprennent ceux des cartes réseaux
+        // Les liens « contenus gratuits » reprennent ceux des cartes de la page
         contenu.querySelectorAll('[data-lien]').forEach(function (a) {
           var source = document.querySelector('.lien--' + a.dataset.lien);
           if (source) a.href = source.href;
         });
-
-        contenu.querySelectorAll('[data-action="modifier"]').forEach(function (b) {
-          b.addEventListener('click', afficherFormulaire);
-        });
-
         resultat.replaceChildren(contenu);
         form.hidden = true;
         intro.hidden = true;
@@ -2236,158 +1935,9 @@
       }
     })();
 
-    /* Formation : envoi de la capture de paiement au script Google (Drive +
-       onglet PAIEMENTS). L'image est réduite (1600 px max, JPEG) avant l'envoi.
-       Pas de lien de réservation sur la page : il est envoyé par email
-       une fois le paiement vérifié par Claudio. */
-    (function () {
-      var MAIL = 'claudiomarcellyb@gmail.com';
-
-      var form = document.getElementById('paiement');
-      var etat = document.getElementById('paiement-etat');
-      var eligibilite = document.getElementById('eligibilite');
-      var adresse = eligibilite ? eligibilite.dataset.historique : '';
-      if (!form || !etat) return;
-      var bouton = form.querySelector('button[type="submit"]');
-
-      // Le bouton « M'inscrire à la formation » ouvre les étapes et le formulaire
-      var ouvrir = document.getElementById('ouvrir-formation');
-      var inscription = document.getElementById('formation-inscription');
-      if (ouvrir && inscription) {
-        ouvrir.addEventListener('click', function () {
-          ouvrir.hidden = true;
-          ouvrir.setAttribute('aria-expanded', 'true');
-          inscription.hidden = false;
-          form.querySelector('input[name="moyen"]').focus();
-        });
-      }
-
-      // Choix du moyen de paiement : affiche son numéro (ou le contact), puis le formulaire
-      var suite = document.getElementById('paiement-suite');
-      var titreNumero = document.getElementById('p-numero-titre');
-      form.querySelectorAll('input[name="moyen"]').forEach(function (radio) {
-        radio.addEventListener('change', function () {
-          form.querySelectorAll('.moyen-info').forEach(function (bloc) {
-            bloc.hidden = bloc.dataset.moyen !== radio.value;
-          });
-          var virement = radio.value === 'Virement bancaire';
-          var etranger = radio.value === "Transfert depuis l'étranger";
-          titreNumero.textContent = virement ? 'Nom du compte qui a payé'
-            : (etranger ? 'Application utilisée et ton nom (ex. : Taptap Send, Jean Dupont)' : 'Numéro utilisé pour payer');
-          form.elements.numero.type = virement || etranger ? 'text' : 'tel';
-          form.elements.numero.setAttribute('autocomplete', virement || etranger ? 'off' : 'tel');
-          form.elements.numero.setAttribute('inputmode', virement || etranger ? 'text' : 'tel');
-          form.elements.reference.placeholder = virement ? 'Sur le reçu du virement'
-            : (etranger ? 'Dans l\'application, sur le reçu du transfert' : 'Dans le SMS de confirmation');
-          if (suite) suite.hidden = false;
-        });
-      });
-
-      // « Copier le numéro »
-      form.querySelectorAll('[data-copier]').forEach(function (b) {
-        var texteDepart = b.innerHTML;
-        b.addEventListener('click', function () {
-          var ok = function () {
-            b.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i> Numéro copié';
-            setTimeout(function () { b.innerHTML = texteDepart; }, 2000);
-          };
-          var valeur = b.dataset.copier;
-          if (navigator.clipboard && window.isSecureContext) {
-            navigator.clipboard.writeText(valeur).then(ok, function () { copieSecours(valeur) && ok(); });
-          } else if (copieSecours(valeur)) ok();
-        });
-      });
-      function copieSecours(valeur) {
-        var zone = document.createElement('textarea');
-        zone.value = valeur;
-        zone.setAttribute('readonly', '');
-        zone.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
-        document.body.appendChild(zone);
-        zone.select();
-        var reussi = false;
-        try { reussi = document.execCommand('copy'); } catch (err) {}
-        zone.remove();
-        return reussi;
-      }
-
-      function afficher(texte, classe) {
-        etat.textContent = texte;
-        etat.className = 'paiement__etat ' + (classe || '');
-        etat.hidden = false;
-      }
-
-      // Image → JPEG réduit, en base64 (sans le préfixe data:)
-      function reduire(fichier) {
-        return new Promise(function (ok, ko) {
-          var lecteur = new FileReader();
-          lecteur.onerror = ko;
-          lecteur.onload = function () {
-            var img = new Image();
-            img.onerror = ko;
-            img.onload = function () {
-              var echelle = Math.min(1, 1600 / Math.max(img.width, img.height));
-              var toile = document.createElement('canvas');
-              toile.width = Math.round(img.width * echelle);
-              toile.height = Math.round(img.height * echelle);
-              var ctx = toile.getContext('2d');
-              ctx.fillStyle = '#fff';
-              ctx.fillRect(0, 0, toile.width, toile.height);
-              ctx.drawImage(img, 0, 0, toile.width, toile.height);
-              ok(toile.toDataURL('image/jpeg', 0.82).split(',')[1]);
-            };
-            img.src = lecteur.result;
-          };
-          lecteur.readAsDataURL(fichier);
-        });
-      }
-
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        if (form.elements.site.value) return;                       // robot
-        var fichier = form.elements.capture.files[0];
-        if (!fichier || !/^image\//.test(fichier.type)) { afficher('Choisis une image (capture d\'écran ou photo du reçu).', 'est-erreur'); return; }
-        if (fichier.size > 15 * 1024 * 1024) { afficher('Cette image est trop lourde (15 Mo maximum).', 'est-erreur'); return; }
-        if (!adresse) { afficher('L\'envoi est indisponible pour le moment. Écris à ' + MAIL + '.', 'est-erreur'); return; }
-
-        var prenom = form.elements.prenom.value.trim();
-        var email = form.elements.email.value.trim();
-        var moyen = form.elements.moyen.value;
-        var numero = form.elements.numero.value.trim();
-        var reference = form.elements.reference.value.trim();
-        var source = '';
-        try { source = localStorage.getItem('source-visite') || ''; } catch (err) {}
-
-        bouton.disabled = true;
-        bouton.textContent = 'Envoi en cours…';
-        afficher('Envoi de ta capture…');
-
-        reduire(fichier).then(function (image) {
-          // Champs préfixés p_ : une ancienne version du script les ignore au lieu
-          // de les ranger par erreur avec les formulaires d'éligibilité.
-          return fetch(adresse, {
-            method: 'POST',
-            body: new URLSearchParams({
-              type: 'paiement', p_prenom: prenom, p_email: email, p_moyen: moyen,
-              p_numero: numero, p_reference: reference, p_source: source, image: image
-            })
-          });
-        }).then(function (rep) { return rep.text(); }).then(function (texte) {
-          if (texte.trim() !== 'ok') throw new Error(texte);
-          form.hidden = true;
-          afficher('Capture reçue, merci ' + prenom + '\u00a0! Je vérifie ton paiement, puis tu reçois ton lien de réservation à ' +
-            email + ' (sous 24\u00a0h). Pense à regarder tes spams.', 'est-ok');
-        }).catch(function () {
-          bouton.disabled = false;
-          bouton.textContent = 'Envoyer la capture';
-          afficher('L\'envoi n\'a pas marché. Vérifie ta connexion et réessaie. Si ça bloque encore, écris à ' + MAIL + '.', 'est-erreur');
-        });
-      });
-    })();
-
-    /* Bannière « Nos offres » (défilante) : recopie la liste pour un
+    /* Bannière « Mes offres » (défilante) : recopie la liste pour un
        défilement sans coupure, vitesse selon la longueur, pause au toucher
-       (le temps de taper sur l'offre). Clic : formation ou appel LLC ouverts
-       directement ; l'offre IA mène à la page ia/. */
+       (le temps de taper sur l'offre). */
     (function () {
       var banniere = document.getElementById('banniere-offres');
       if (!banniere) return;
@@ -2405,21 +1955,6 @@
         clearTimeout(reprise);
         reprise = setTimeout(function () { banniere.classList.remove('est-en-pause'); }, 4000);
       }, { passive: true });
-
-      var calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var ouvertures = { '#formation': 'ouvrir-formation', '#appel-llc': 'ouvrir-eligibilite' };
-      piste.querySelectorAll('.banniere__offre').forEach(function (a) {
-        a.addEventListener('click', function (e) {
-          var cible = a.getAttribute('href');
-          if (!(cible in ouvertures)) return;            // ia/ : lien normal
-          var section = document.querySelector(cible);
-          if (!section) return;
-          e.preventDefault();
-          section.scrollIntoView({ behavior: calme ? 'auto' : 'smooth', block: 'start' });
-          var bouton = document.getElementById(ouvertures[cible]);
-          if (bouton && !bouton.hidden) setTimeout(function () { bouton.click(); }, calme ? 0 : 450);
-        });
-      });
     })();
   </script>
 </body>

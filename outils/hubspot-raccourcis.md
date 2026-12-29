@@ -7,9 +7,10 @@ HubSpot (Paramètres → Propriétés → Contact) avec exactement ces noms inte
 
 | Nom affiché | Nom interne | Type | Choix (nom interne) |
 |---|---|---|---|
-| Offre | `lib_offre` | Cases à cocher (plusieurs choix) | LLC (`llc`), IA & automatisation (`ia`), Formation vidéo (`formation`) |
+| Offre | `lib_offre` | Cases à cocher (plusieurs choix) | LLC (`llc`), IA & automatisation (`ia`), Formation vidéo (`formation`), E-commerce (`ecommerce`) |
 | Statut appel LLC | `lib_statut_llc` | Liste déroulante | À vérifier (`a_verifier`), Validé (`valide`), Refusé (`refuse`), Non éligible (`non_eligible`) |
 | Statut appel IA | `lib_statut_ia` | Liste déroulante | mêmes choix |
+| Statut appel e-commerce | `lib_statut_ecommerce` | Liste déroulante | À vérifier (`a_verifier`), Validé (`valide`), Refusé (`refuse`) |
 | Statut paiement formation | `lib_statut_formation` | Liste déroulante | À vérifier, Validé, Refusé |
 | Éligible à l'appel IA | `lib_eligible_ia` | Case à cocher (oui/non) | — |
 
