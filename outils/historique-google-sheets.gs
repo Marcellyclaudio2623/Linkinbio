@@ -1216,18 +1216,32 @@ function synchroHubSpot(liste) {
     if (!props.lib_offre) delete props.lib_offre;
     return { idProperty: entree.idProperty, id: entree.id, properties: props };
   }
-  var ok = 0, erreurs = [];
-  for (var i = 0; i < entrees.length; i += 100) {
-    var paquet = entrees.slice(i, i + 100);
+  var ok = 0, erreurs = [], refusees = [];
+  // Une seule adresse mal écrite (« nom@com ») fait refuser les 100 contacts du
+  // paquet : on coupe alors le paquet en deux jusqu'à isoler l'adresse fautive.
+  function traiter(paquet) {
     var rep = envoyer(paquet);
     if (rep.getResponseCode() === 400 && /ecommerce/.test(rep.getContentText())) {
       erreurs.push('étiquette e-commerce à créer dans HubSpot (voir outils/hubspot-raccourcis.md)');
       rep = envoyer(paquet.map(sansEcommerce));
     }
-    if (rep.getResponseCode() < 300) ok += Math.min(100, entrees.length - i);
-    else erreurs.push(rep.getResponseCode() + ' ' + rep.getContentText().slice(0, 200));
+    if (rep.getResponseCode() < 300) { ok += paquet.length; return; }
+    if (rep.getResponseCode() === 400 && /INVALID_EMAIL/.test(rep.getContentText())) {
+      if (paquet.length === 1) { refusees.push(paquet[0].id); return; }
+      var moitie = Math.ceil(paquet.length / 2);
+      traiter(paquet.slice(0, moitie));
+      traiter(paquet.slice(moitie));
+      return;
+    }
+    erreurs.push(rep.getResponseCode() + ' ' + rep.getContentText().slice(0, 200));
   }
-  return 'HubSpot : ' + ok + ' contact(s) à jour' + (erreurs.length ? ', erreurs : ' + erreurs.join(' | ') : '.');
+  var valides = entrees.filter(function (e) {
+    var bonne = /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(e.id);
+    if (!bonne) refusees.push(e.id);
+    return bonne;
+  });
+  for (var i = 0; i < valides.length; i += 100) traiter(valides.slice(i, i + 100));
+  return 'HubSpot : ' + ok + ' contact(s) à jour' + (refusees.length ? ', adresse(s) invalide(s) ignorée(s) : ' + refusees.join(', ') : '') + (erreurs.length ? ', erreurs : ' + erreurs.join(' | ') : '.');
 }
 
 // Anciennes demandes LLC encore « éligibles » alors que la source de revenus
