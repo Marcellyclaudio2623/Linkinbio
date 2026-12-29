@@ -23,8 +23,11 @@
  * Appel E-COMMERCE (formulaire actuel de la page, ouvert à tous) : onglet
  * APPELS E-COMMERCE, colonne Statut. « Validé » envoie le lien Calendly de
  * l'événement dont le nom contient « appel » puis « e-commerce » (ex. « Appel
- * découverte e-commerce »). Si aucun événement actif ne porte ce nom, l'email
- * propose de fixer l'heure sur WhatsApp. Le coaching payant n'est jamais donné.
+ * découverte e-commerce »). Le coaching payant n'est jamais donné.
+ *
+ * Pour toutes les offres : si aucun événement Calendly de ce type n'est actif,
+ * l'email « Validé » propose de fixer l'heure sur WhatsApp. Une panne de
+ * Calendly reste une erreur, affichée dans la colonne du lien.
  *
  * Installation (une seule fois, environ 5 minutes) :
  *  1. Ouvrez sheets.new pour créer une feuille, nommez-la « Réponses Link in Bio ».
@@ -595,7 +598,20 @@ function listeStatuts(feuille, colonne, liste) {
     SpreadsheetApp.newDataValidation().requireValueInList(liste, true).setAllowInvalid(false).build());
 }
 
-// Ce que fait « Validé » / « Refusé » dans chaque onglet
+// Email « Validé » quand aucun événement Calendly de ce type n'est actif :
+// la personne propose ses créneaux sur WhatsApp, message déjà écrit.
+function messageWhatsApp(prenom, sujet, intro, demande) {
+  return {
+    subject: sujet,
+    body: 'Bonjour ' + prenom + ',\n\n' + intro + '\n\n' +
+      'Envoie-moi sur WhatsApp deux ou trois créneaux qui t\'arrangent, et on fixe l\'heure :\n' +
+      WHATSAPP_DIRECT + '?text=' + encodeURIComponent('Bonjour Claudio, c\'est ' + prenom + '. ' + demande + ' Voici mes créneaux : ') +
+      '\n\nÀ très vite,\nClaudio Marcelly'
+  };
+}
+
+// Ce que fait « Validé » / « Refusé » dans chaque onglet.
+// « sansCalendly » : email envoyé si aucun événement Calendly de ce type n'est actif.
 function reglesValidation(feuille) {
   if (feuille.getName() === ONGLET_PAIEMENTS) {
     return {
@@ -608,6 +624,11 @@ function reglesValidation(feuille) {
             'Choisis ton créneau ici. Ce lien est personnel et ne marche que pour une seule réservation :\n' +
             lien + '\n\nÀ très vite,\nClaudio Marcelly'
         };
+      },
+      sansCalendly: function (prenom) {
+        return messageWhatsApp(prenom, 'Ton paiement est validé : fixons l\'heure de ta formation vidéo',
+          'Ton paiement pour la formation vidéo (1 h 30) est bien reçu, merci !',
+          'Mon paiement pour la formation vidéo est validé.');
       },
       refuse: function (prenom) {
         return {
@@ -630,6 +651,12 @@ function reglesValidation(feuille) {
             'Choisis ton créneau ici. Ce lien est personnel et ne marche que pour une seule réservation :\n' +
             lien + '\n\nÀ très vite,\nClaudio'
         };
+      },
+      sansCalendly: function (prenom) {
+        return messageWhatsApp(prenom, 'Ton appel IA & automatisation : fixons l\'heure',
+          'Merci pour tes réponses ! J\'ai regardé ta demande : je te propose un appel gratuit de 20 minutes ' +
+          'pour trouver la tâche à automatiser en premier dans ton activité.',
+          'Ma demande d\'appel IA & automatisation est validée.');
       },
       refuse: function (prenom) {
         return {
@@ -654,17 +681,10 @@ function reglesValidation(feuille) {
             lien + '\n\nÀ très vite,\nClaudio Marcelly'
         };
       },
-      // Pas d'événement Calendly « Appel … e-commerce » actif : l'heure se fixe sur WhatsApp
       sansCalendly: function (prenom) {
-        return {
-          subject: 'Ton appel e-commerce : fixons l\'heure',
-          body: 'Bonjour ' + prenom + ',\n\nMerci pour tes réponses ! J\'ai lu ta demande et je te propose un appel ' +
-            'pour parler de ton projet e-commerce.\n\n' +
-            'Envoie-moi sur WhatsApp deux ou trois créneaux qui t\'arrangent, et on fixe l\'heure :\n' +
-            WHATSAPP_DIRECT + '?text=' + encodeURIComponent('Bonjour Claudio, c\'est ' + prenom +
-              '. Ma demande d\'appel e-commerce est validée. Voici mes créneaux : ') +
-            '\n\nÀ très vite,\nClaudio Marcelly'
-        };
+        return messageWhatsApp(prenom, 'Ton appel e-commerce : fixons l\'heure',
+          'Merci pour tes réponses ! J\'ai lu ta demande et je te propose un appel pour parler de ton projet e-commerce.',
+          'Ma demande d\'appel e-commerce est validée.');
       },
       refuse: function (prenom) {
         return {
@@ -689,6 +709,12 @@ function reglesValidation(feuille) {
             'Choisis ton créneau ici. Ce lien est personnel et ne marche que pour une seule réservation :\n' +
             lien + '\n\nÀ très vite,\nClaudio Marcelly'
         };
+      },
+      sansCalendly: function (prenom) {
+        return messageWhatsApp(prenom, 'Ton appel découverte LLC : fixons l\'heure',
+          'Merci pour tes réponses ! Ton profil correspond : je te propose un appel découverte gratuit de 20 minutes ' +
+          'pour parler de ton projet LLC.',
+          'Ma demande d\'appel LLC est validée.');
       },
       refuse: function (prenom) {
         return {
@@ -728,7 +754,7 @@ function quandModifie(e) {
           message = regles.valide(prenom, lien);
         } catch (errCalendly) {
           // Seul cas rattrapé : aucun événement actif de ce nom. Une panne reste une erreur.
-          if (!errCalendly.aucunEvenement || !regles.sansCalendly) throw errCalendly;
+          if (!errCalendly.aucunEvenement) throw errCalendly;
           lien = 'heure à fixer sur WhatsApp (aucun événement Calendly actif)';
           message = regles.sansCalendly(prenom);
         }
