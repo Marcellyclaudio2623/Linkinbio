@@ -54,6 +54,17 @@
  *  - Pour vérifier : choisissez la fonction « testerHubSpot » en haut de
  *    l'éditeur, cliquez sur « Exécuter », lisez le journal d'exécution.
  *
+ * Ventes Chariow (facultatif, onglet VENTES CHARIOW, mis à jour toutes les heures) :
+ *  - Dans Chariow : Paramètres → « Clés API » → créer une clé avec seulement
+ *    « Lire les ventes » et « Lire les coordonnées des clients ».
+ *  - Dans Apps Script, « Propriétés du script », ajoutez :
+ *        Propriété : CHARIOW_KEY     Valeur : la clé (sk_…)
+ *    Ne mettez jamais la clé dans le code ni dans un message.
+ *  - Choisissez la fonction « testerChariow » et cliquez sur « Exécuter ».
+ *
+ * Repartir d'un tableau propre : fonction « archiverDemandes » (copie tout dans
+ * un fichier d'archive, puis garde seulement les demandes « À vérifier »).
+ *
  * Rendez-vous Calendly (onglet RDV CALENDLY, mis à jour toutes les 30 min) :
  *  - Dans Calendly : Intégrations et applications → « API et webhooks » →
  *    « Jetons d'accès personnels » → « Générer un nouveau jeton ».
@@ -110,7 +121,7 @@ var IA_NOM = /\bIA\b/;   // reconnaît l'événement Calendly « Appel IA & auto
 
 // Appel e-commerce (page principale) : ouvert à tous, demandes à valider à la main
 var ONGLET_ECOM = 'APPELS E-COMMERCE';
-var COLONNES_ECOM = ['Date', 'Prénom', 'Email', 'Situation', 'Source de revenus', 'Budget', 'Prêt à investir',
+var COLONNES_ECOM = ['Date', 'Prénom', 'Nom', 'Email', 'WhatsApp', 'Pays', 'Âge', 'Situation', 'Source de revenus', 'Budget', 'Prêt à investir',
   'Temps par semaine', "Passage à l'action", 'Source de la visite', 'Statut', 'Lien de réservation'];
 var STATUTS_ECOM = ['À vérifier', 'Validé', 'Refusé'];
 // Reconnaît l'événement Calendly « Appel … e-commerce ». Volontairement strict :
@@ -157,6 +168,16 @@ var ONGLET_CONTACTS = 'CONTACTS';
 var COLONNES_CONTACTS = ['Email', 'Prénom', 'Offres', 'LLC · éligible', 'LLC · statut', 'IA · éligible', 'IA · statut',
   'E-commerce · statut', 'Formation · paiement', 'Prochain RDV', 'Dernier RDV', 'Source', 'Dernière activité'];
 
+// Ventes de la boutique Chariow, réécrites par le balayage (lecture seule).
+// Clé à mettre dans les propriétés du script : CHARIOW_KEY (voir en haut).
+var ONGLET_CHARIOW = 'VENTES CHARIOW';
+var COLONNES_CHARIOW = ['Date', 'Statut', 'Produit', 'Montant', 'Devise', 'Nom', 'Email', 'WhatsApp', 'Pays', 'N° de vente'];
+var STATUTS_CHARIOW = { completed: 'Payé', settled: 'Payé', initiated: 'Commencé', awaiting_payment: 'Paiement en cours',
+  failed: 'Échoué', abandoned: 'Abandonné' };
+
+// Tous les onglets sauf celui de l'ancien formulaire (reconnu parce qu'il n'est pas ici)
+var ONGLETS_SPECIAUX = [ONGLET_SONDAGE, ONGLET_PAIEMENTS, ONGLET_CALENDLY, ONGLET_IA, ONGLET_ECOM, ONGLET_CONTACTS, ONGLET_CHARIOW];
+
 // Champ envoyé par la page → propriété du contact dans HubSpot
 var HUBSPOT_CHAMPS = {
   prenom: 'firstname',
@@ -188,7 +209,7 @@ function doPost(e) {
   try {
     // Premier onglet qui n'est ni le sondage ni les paiements (son nom importe peu)
     var feuille = SpreadsheetApp.getActiveSpreadsheet().getSheets().filter(function (f) {
-      return [ONGLET_SONDAGE, ONGLET_PAIEMENTS, ONGLET_CALENDLY, ONGLET_IA, ONGLET_ECOM, ONGLET_CONTACTS].indexOf(f.getName()) === -1;
+      return ONGLETS_SPECIAUX.indexOf(f.getName()) === -1;
     })[0];
     titres(feuille, COLONNES.map(function (c) { return c[0]; }));
 
@@ -379,17 +400,18 @@ function enregistrerAppelEcommerce(champs) {
   try {
     var classeur = SpreadsheetApp.getActiveSpreadsheet();
     var feuille = classeur.getSheetByName(ONGLET_ECOM) || classeur.insertSheet(ONGLET_ECOM, classeur.getSheets().length);
-    titres(feuille, COLONNES_ECOM);
-    var ligne = [new Date(), prenom, email, propre(champs.situation), propre(champs.revenus), propre(champs.budget),
+    titresEcom(feuille);
+    var ligne = [new Date(), prenom, propre(champs.nom), email, propre(champs.whatsapp), propre(champs.pays), propre(champs.age), propre(champs.situation), propre(champs.revenus), propre(champs.budget),
       propre(champs.investir), propre(champs.temps), propre(champs.delai), propre(champs.source), 'À vérifier', ''];
     feuille.appendRow(ligne);
-    listeStatuts(feuille, 11, STATUTS_ECOM);
+    listeStatuts(feuille, COLONNES_ECOM.length - 1, STATUTS_ECOM);
 
     // HubSpot après la feuille : une erreur HubSpot ne fait jamais perdre la demande
     var etatHubSpot;
     try {
       champs.eligible = 'Oui';   // statut du lead « Nouveau » (tous les profils sont acceptés)
-      etatHubSpot = envoyerHubSpot(champs, { ignorerVides: true, sansEligibilite: true });
+      etatHubSpot = envoyerHubSpot(champs, { ignorerVides: true, sansEligibilite: true,
+        extra: { lastname: champs.nom, phone: champs.whatsapp, country: champs.pays } });
       etatHubSpot += ' · ' + etiqueterHubSpot(email, prenom, 'ecommerce', { lib_statut_ecommerce: HUBSPOT_STATUTS['À vérifier'] });
     } catch (erreur) {
       etatHubSpot = 'HubSpot : erreur ' + erreur;
@@ -399,8 +421,9 @@ function enregistrerAppelEcommerce(champs) {
     if (EMAIL_ALERTE) {
       MailApp.sendEmail(
         EMAIL_ALERTE,
-        'Appel e-commerce à valider : ' + prenom,
-        COLONNES_ECOM.slice(0, 10).map(function (c, i) { return c + ' : ' + ligne[i]; }).join('\n') +
+        'Appel e-commerce à valider : ' + (prenom + ' ' + texte(champs.nom)).trim() + (champs.pays ? ' (' + texte(champs.pays) + ')' : ''),
+        COLONNES_ECOM.slice(0, -2).map(function (c, i) { return c + ' : ' + String(ligne[i]).replace(/^'/, ''); }).join('\n') +
+          (champs.whatsapp ? '\nLui écrire sur WhatsApp : https://wa.me/' + texte(champs.whatsapp).replace(/\D/g, '') : '') +
           '\n\nÀ VALIDER : aucun lien de réservation n\'a été donné. Onglet ' + ONGLET_ECOM + ', colonne Statut : ' +
           '« Validé » (l\'email pour fixer l\'appel part tout seul) ou « Refusé ».' +
           '\n\n' + etatHubSpot + '\nTableau : ' + classeur.getUrl()
@@ -410,6 +433,16 @@ function enregistrerAppelEcommerce(champs) {
   } finally {
     verrou.releaseLock();
   }
+}
+
+// Titres de l'onglet APPELS E-COMMERCE. Un onglet créé avant l'ajout de Nom,
+// WhatsApp, Pays et Âge reçoit d'abord ces colonnes vides : rien n'est décalé.
+function titresEcom(feuille) {
+  if (feuille.getLastRow() > 0 && feuille.getRange(1, 3).getValues()[0][0] === 'Email') {
+    feuille.insertColumnsAfter(3, 3);   // WhatsApp, Pays, Âge après Email
+    feuille.insertColumnsAfter(2, 1);   // Nom après Prénom
+  }
+  titres(feuille, COLONNES_ECOM);
 }
 
 // Ajoute l'offre au contact HubSpot (sans retirer les autres) et règle ses
@@ -583,7 +616,7 @@ function installerAutomatismes() {
   var ia = classeur.getSheetByName(ONGLET_IA);
   if (ia) { titres(ia, COLONNES_IA); listeStatuts(ia, 14, STATUTS_FORMULAIRE); }
   var ecom = classeur.getSheetByName(ONGLET_ECOM);
-  if (ecom) { titres(ecom, COLONNES_ECOM); listeStatuts(ecom, 11, STATUTS_ECOM); }
+  if (ecom) { titresEcom(ecom); listeStatuts(ecom, COLONNES_ECOM.length - 1, STATUTS_ECOM); }
   console.log('Automatismes installés : synchro Calendly (30 min), balayage des contacts (1 h) et liens de réservation (formation, appel LLC, appel IA, appel e-commerce).');
   synchroCalendly();
   balayage();
@@ -670,7 +703,7 @@ function reglesValidation(feuille) {
   }
   if (feuille.getName() === ONGLET_ECOM) {
     return {
-      statut: 11, lien: 12, prenom: 2, email: 3, evenement: ECOM_NOM,
+      statut: COLONNES_ECOM.length - 1, lien: COLONNES_ECOM.length, prenom: 2, email: 4, evenement: ECOM_NOM,
       offre: 'ecommerce', proprieteStatut: 'lib_statut_ecommerce',
       valide: function (prenom, lien) {
         return {
@@ -821,6 +854,8 @@ function synchroCalendly() {
 
   var moi = lire('https://api.calendly.com/users/me').resource.uri;
   var depuis = new Date(Date.now() - JOURS_HISTORIQUE * 86400000).toISOString();
+  var archive = PropertiesService.getScriptProperties().getProperty('ARCHIVE_LE');   // voir archiverDemandes
+  if (archive > depuis) depuis = archive;
   var url = 'https://api.calendly.com/scheduled_events?count=100&sort=start_time:asc' +
     '&user=' + encodeURIComponent(moi) + '&min_start_time=' + encodeURIComponent(depuis);
   var evenements = [];
@@ -903,7 +938,7 @@ function synchroCalendly() {
 // Onglet du formulaire d'éligibilité : le premier qui n'est pas un onglet spécial
 function ongletFormulaire(classeur) {
   return classeur.getSheets().filter(function (f) {
-    return [ONGLET_SONDAGE, ONGLET_PAIEMENTS, ONGLET_CALENDLY, ONGLET_IA, ONGLET_ECOM, ONGLET_CONTACTS].indexOf(f.getName()) === -1;
+    return ONGLETS_SPECIAUX.indexOf(f.getName()) === -1;
   })[0];
 }
 
@@ -921,6 +956,90 @@ function parEmail(feuille, colonneEmail, colonneValeur) {
   return resultat;
 }
 
+// ───────────────────────── Ventes Chariow ─────────────────────────
+
+// Réécrit l'onglet VENTES CHARIOW (plus récente en haut, 2 000 ventes au plus).
+// Tout est lu avant d'effacer l'onglet : une panne de Chariow ne le vide jamais.
+function synchroChariow() {
+  var cle = PropertiesService.getScriptProperties().getProperty('CHARIOW_KEY');
+  if (!cle) return 'Chariow : clé non réglée.';
+  var ventes = [], curseur = '';
+  for (var page = 0; page < 20; page++) {
+    var rep = UrlFetchApp.fetch('https://api.chariow.com/v1/sales?per_page=100' + (curseur ? '&cursor=' + encodeURIComponent(curseur) : ''),
+      { headers: { Authorization: 'Bearer ' + cle, Accept: 'application/json', 'Accept-Language': 'fr' }, muteHttpExceptions: true });
+    if (rep.getResponseCode() !== 200) throw new Error('Chariow ' + rep.getResponseCode() + ' : ' + rep.getContentText().slice(0, 200));
+    var corps = JSON.parse(rep.getContentText());
+    ventes = ventes.concat(corps.data || []);
+    curseur = corps.pagination && corps.pagination.has_more_pages && corps.pagination.next_cursor;
+    if (!curseur) break;
+  }
+  var lignes = ventes.map(function (v) {
+    var client = v.customer || {}, montant = v.amount || {};
+    var tel = client.phone && typeof client.phone === 'object' ? client.phone : { number: client.phone };
+    var statut = STATUTS_CHARIOW[v.status] || texte(v.status);
+    if (statut === 'Payé' && !montant.value) statut = 'Gratuit';
+    var numero = String(tel.number || '').replace(/\D/g, '');
+    return [new Date(v.created_at), statut, propre((v.product || {}).name), Number(montant.value) || 0, texte(montant.currency),
+      propre(client.name), propre(client.email), numero ? "'+" + numero : '', propre((tel.country || {}).name || (v.shipping || {}).country), propre(v.id)];
+  });
+  var classeur = SpreadsheetApp.getActiveSpreadsheet();
+  var feuille = classeur.getSheetByName(ONGLET_CHARIOW) || classeur.insertSheet(ONGLET_CHARIOW, classeur.getSheets().length);
+  feuille.clear();
+  titres(feuille, COLONNES_CHARIOW);
+  if (lignes.length) {
+    feuille.getRange(2, 1, lignes.length, COLONNES_CHARIOW.length).setValues(lignes);
+    feuille.getRange(2, 1, lignes.length, 1).setNumberFormat('dd/MM/yyyy HH:mm');
+    var couleurs = { 'Payé': '#E3F4E1', 'Commencé': '#FFF4CC', 'Paiement en cours': '#FFF4CC', 'Échoué': '#FDE2DD', 'Abandonné': '#FDE2DD' };
+    feuille.getRange(2, 2, lignes.length, 1).setBackgrounds(lignes.map(function (l) { return [couleurs[l[1]] || null]; }));
+  }
+  return 'Chariow : ' + lignes.length + ' vente(s).';
+}
+
+// À lancer à la main après avoir réglé la clé : remplit l'onglet tout de suite.
+function testerChariow() { console.log(synchroChariow()); }
+
+// ───────────────────────── Archivage ─────────────────────────
+
+// À lancer à la main pour repartir d'un tableau propre :
+//  1. copie toute la feuille dans un nouveau fichier Drive « Archive … » ;
+//  2. vérifie que la copie a autant de lignes, sinon s'arrête sans rien enlever ;
+//  3. retire les anciennes demandes, SAUF celles encore « À vérifier ».
+// CONTACTS et RDV CALENDLY se refont ensuite tout seuls. HubSpot n'est pas touché.
+function archiverDemandes() {
+  var verrou = LockService.getScriptLock();
+  verrou.waitLock(10000);   // aucune demande ne peut arriver pendant l'archivage
+  try {
+    var classeur = SpreadsheetApp.getActiveSpreadsheet();
+    var formulaire = ongletFormulaire(classeur);
+    var noms = [formulaire && formulaire.getName(), ONGLET_IA, ONGLET_ECOM, ONGLET_PAIEMENTS, ONGLET_SONDAGE];
+    var feuilles = noms.map(function (n) { return n && classeur.getSheetByName(n); }).filter(Boolean);
+    var nom = 'Archive ' + classeur.getName() + ' ' + maintenantTexte();
+    var copie = classeur.copy(nom);
+    feuilles.forEach(function (f) {
+      var c = copie.getSheetByName(f.getName());
+      if (!c || c.getLastRow() !== f.getLastRow()) throw new Error('copie incomplète (' + f.getName() + ') : rien n\'a été retiré');
+    });
+    var bilan = feuilles.map(function (f) {
+      var valeurs = f.getDataRange().getDisplayValues(), iStatut = valeurs[0].indexOf('Statut'), retirees = 0, fin = 0;
+      if (f.getMaxRows() === valeurs.length) f.insertRowsAfter(valeurs.length, 50);   // un onglet garde toujours des lignes vides
+      // Du bas vers le haut, par blocs de lignes voisines
+      for (var i = valeurs.length - 1; i >= 0; i--) {
+        var retirer = i > 0 && !(iStatut !== -1 && valeurs[i][iStatut] === 'À vérifier');
+        if (retirer && !fin) fin = i;
+        if (!retirer && fin) { f.deleteRows(i + 2, fin - i); retirees += fin - i; fin = 0; }
+      }
+      return f.getName() + ' : ' + retirees + ' retirée(s), ' + (valeurs.length - 1 - retirees) + ' gardée(s)';
+    });
+    // Les RDV d'avant l'archivage n'ont plus de demande à côté : on ne les affiche plus
+    PropertiesService.getScriptProperties().setProperty('ARCHIVE_LE', new Date().toISOString());
+    console.log('Archive : ' + copie.getUrl() + '\n' + bilan.join('\n'));
+  } finally {
+    verrou.releaseLock();
+  }
+  synchroCalendly();
+  balayage();
+}
+
 // ───────────────────────── Nettoyage des tests ─────────────────────────
 
 // À lancer à la main : supprime les lignes de test de tous les onglets et
@@ -928,7 +1047,7 @@ function parEmail(feuille, colonneEmail, colonneValeur) {
 function supprimerTests() {
   var total = 0;
   SpreadsheetApp.getActiveSpreadsheet().getSheets().forEach(function (f) {
-    if (f.getName() === ONGLET_CALENDLY || f.getName() === ONGLET_CONTACTS) return;   // recréés tout seuls
+    if ([ONGLET_CALENDLY, ONGLET_CONTACTS, ONGLET_CHARIOW].indexOf(f.getName()) !== -1) return;   // recréés tout seuls
     var valeurs = f.getDataRange().getDisplayValues();
     for (var i = valeurs.length - 1; i >= 1; i--) {
       var ligne = valeurs[i].join(' ');
@@ -1058,6 +1177,7 @@ function balayage() {
   feuille.autoResizeColumns(1, 9);
 
   console.log(lignesContacts.length + ' personnes dans l\'onglet CONTACTS. ' + synchroHubSpot(liste));
+  try { console.log(synchroChariow()); } catch (erreur) { console.log('⚠ ' + erreur); }   // ne bloque jamais les contacts
 }
 
 // Recopie offres, éligibilité et statuts de chaque personne dans HubSpot

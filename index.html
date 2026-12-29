@@ -584,6 +584,9 @@
       font: 500 1rem/1.2 var(--sans);   /* 16px : pas de zoom auto sur iPhone */
     }
     .champ input:focus-visible { outline: 3px dashed var(--rouge); outline-offset: 2px; }
+    .champ input::placeholder { color: var(--gris); opacity: 0.7; }
+    .champs-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 359px) { .champs-duo { grid-template-columns: 1fr; gap: inherit; } }
 
     .mention {
       font-family: var(--mono);
@@ -1448,7 +1451,7 @@
         <span class="pastille">Appel découverte</span>
         <div class="offre__intro" id="appel-intro">
           <h3 class="offre__titre">Un projet e-commerce&nbsp;? <em>Parlons-en.</em></h3>
-          <p class="offre__texte">Réponds à 6 questions rapides. Je lis ta demande et je te réponds par email pour fixer l'appel.</p>
+          <p class="offre__texte">Réponds à 6 questions rapides. Je lis ta demande et je te réponds par email ou WhatsApp pour fixer l'appel.</p>
         </div>
 
         <button class="bouton" type="button" id="ouvrir-appel"
@@ -1522,13 +1525,71 @@
             </div>
           </fieldset>
 
-          <div class="champ">
-            <label for="prenom">Ton prénom</label>
-            <input type="text" id="prenom" name="prenom" autocomplete="given-name" required />
+          <!-- Coordonnées. L'indicatif WhatsApp se remplit selon le pays choisi. -->
+          <div class="champs-duo">
+            <div class="champ">
+              <label for="prenom">Ton prénom</label>
+              <input type="text" id="prenom" name="prenom" autocomplete="given-name" required />
+            </div>
+            <div class="champ">
+              <label for="nom">Ton nom</label>
+              <input type="text" id="nom" name="nom" autocomplete="family-name" required />
+            </div>
           </div>
           <div class="champ">
             <label for="email">Ton email</label>
             <input type="email" id="email" name="email" autocomplete="email" inputmode="email" required />
+          </div>
+          <div class="champ">
+            <label for="pays">Ton pays</label>
+            <select class="liste" id="pays" name="pays" required>
+              <option value="" disabled selected>Choisis ton pays</option>
+              <optgroup label="Les plus fréquents">
+                <option data-code="MG">Madagascar</option>
+                <option data-code="FR">France</option>
+                <option data-code="RE">La Réunion</option>
+                <option data-code="CI">Côte d'Ivoire</option>
+                <option data-code="SN">Sénégal</option>
+                <option data-code="CM">Cameroun</option>
+                <option data-code="BJ">Bénin</option>
+                <option data-code="TG">Togo</option>
+                <option data-code="CD">RD Congo</option>
+                <option data-code="CG">Congo-Brazzaville</option>
+                <option data-code="ML">Mali</option>
+                <option data-code="BF">Burkina Faso</option>
+                <option data-code="GN">Guinée</option>
+                <option data-code="GA">Gabon</option>
+                <option data-code="NE">Niger</option>
+                <option data-code="KM">Comores</option>
+                <option data-code="MU">Maurice</option>
+                <option data-code="HT">Haïti</option>
+                <option data-code="BE">Belgique</option>
+                <option data-code="CH">Suisse</option>
+                <option data-code="CA">Canada</option>
+                <option data-code="MA">Maroc</option>
+                <option data-code="DZ">Algérie</option>
+                <option data-code="TN">Tunisie</option>
+              </optgroup>
+              <optgroup label="Tous les autres pays" id="autres-pays">
+                <option>Autre pays</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="champ">
+            <label for="whatsapp">Ton numéro WhatsApp</label>
+            <input type="tel" id="whatsapp" name="whatsapp" autocomplete="tel" inputmode="tel" placeholder="+261 34 12 345 67" required />
+          </div>
+          <div class="champ">
+            <label for="age">Ton âge</label>
+            <select class="liste" id="age" name="age" required>
+              <option value="" disabled selected>Choisis ta tranche d'âge</option>
+              <option>Moins de 18 ans</option>
+              <option>18 à 24 ans</option>
+              <option>25 à 34 ans</option>
+              <option>35 à 44 ans</option>
+              <option>45 à 54 ans</option>
+              <option>55 ans et plus</option>
+            </select>
           </div>
 
           <!-- Piège à robots : invisible pour les visiteurs, les robots le remplissent -->
@@ -1538,7 +1599,7 @@
           </div>
 
           <button class="bouton" type="submit">Envoyer ma demande</button>
-          <p class="mention"><i class="fa-solid fa-lock" aria-hidden="true"></i> // Tes réponses sont transmises à Claudio pour préparer l'appel ou te recontacter, et à Calendly si tu réserves un créneau.</p>
+          <p class="mention"><i class="fa-solid fa-lock" aria-hidden="true"></i> // Tes réponses et tes coordonnées sont transmises à Claudio pour préparer l'appel et te recontacter par email ou WhatsApp, et à Calendly si tu réserves un créneau.</p>
         </form>
 
         <div class="resultat" id="resultat" hidden tabindex="-1" aria-live="polite"></div>
@@ -1879,11 +1940,77 @@
         form.querySelector('input').focus();
       });
 
+      /* Pays et indicatifs : les pays fréquents sont dans le HTML, les autres
+         sont ajoutés ici (noms en français donnés par le navigateur). */
+      var INDICATIFS = {};
+      ('AF93 AL355 DZ213 AD376 AO244 AG1 AR54 AM374 AW297 AU61 AT43 AZ994 BS1 BH973 BD880 BB1 BY375 BE32 BZ501 BJ229 BT975 ' +
+       'BO591 BA387 BW267 BR55 BN673 BG359 BF226 BI257 CV238 KH855 CM237 CA1 CF236 TD235 CL56 CN86 CO57 KM269 CG242 CD243 ' +
+       'CR506 CI225 HR385 CU53 CW599 CY357 CZ420 DK45 DJ253 DM1 DO1 EC593 EG20 SV503 GQ240 ER291 EE372 SZ268 ET251 FJ679 ' +
+       'FI358 FR33 GF594 PF689 GA241 GM220 GE995 DE49 GH233 GR30 GD1 GP590 GT502 GN224 GW245 GY592 HT509 HN504 HK852 HU36 ' +
+       'IS354 IN91 ID62 IR98 IQ964 IE353 IL972 IT39 JM1 JP81 JO962 KZ7 KE254 KI686 KP850 KR82 XK383 KW965 KG996 LA856 LV371 ' +
+       'LB961 LS266 LR231 LY218 LI423 LT370 LU352 MO853 MG261 MW265 MY60 MV960 ML223 MT356 MH692 MQ596 MR222 MU230 YT262 ' +
+       'MX52 FM691 MD373 MC377 MN976 ME382 MA212 MZ258 MM95 NA264 NR674 NP977 NL31 NC687 NZ64 NI505 NE227 NG234 MK389 NO47 ' +
+       'OM968 PK92 PW680 PS970 PA507 PG675 PY595 PE51 PH63 PL48 PT351 PR1 QA974 RE262 RO40 RU7 RW250 KN1 LC1 PM508 VC1 WS685 ' +
+       'SM378 ST239 SA966 SN221 RS381 SC248 SL232 SG65 SK421 SI386 SB677 SO252 ZA27 SS211 ES34 LK94 SD249 SR597 SE46 CH41 ' +
+       'SY963 TW886 TJ992 TZ255 TH66 TL670 TG228 TO676 TT1 TN216 TR90 TM993 TV688 UG256 UA380 AE971 GB44 US1 UY598 UZ998 ' +
+       'VU678 VE58 VN84 WF681 YE967 ZM260 ZW263').split(' ').forEach(function (c) { INDICATIFS[c.slice(0, 2)] = c.slice(2); });
+
+      var pays = form.elements.pays, whatsapp = form.elements.whatsapp;
+      (function () {
+        var groupe = document.getElementById('autres-pays');
+        var noms;
+        try { noms = new Intl.DisplayNames(['fr'], { type: 'region' }); } catch (e) { return; }   // vieux navigateur : « Autre pays »
+        Object.keys(INDICATIFS)
+          .filter(function (code) { return !pays.querySelector('[data-code="' + code + '"]'); })
+          .map(function (code) { return { code: code, nom: noms.of(code) }; })
+          .sort(function (a, b) { return a.nom.localeCompare(b.nom, 'fr'); })
+          .forEach(function (p) {
+            var option = document.createElement('option');
+            option.dataset.code = p.code;
+            option.textContent = p.nom;
+            groupe.insertBefore(option, groupe.lastElementChild);
+          });
+      })();
+
+      function indicatif() {
+        var choisi = pays.selectedOptions[0];
+        return (choisi && INDICATIFS[choisi.dataset.code]) || '';
+      }
+
+      // Numéro au format international (+261341234567), ou '' s'il est incomplet
+      function numeroWhatsApp() {
+        var n = whatsapp.value.replace(/[^\d+]/g, '').replace(/^00/, '+'), code = indicatif();
+        if (n && n.charAt(0) !== '+') {
+          if (!code) return '';
+          n = (n.indexOf(code) === 0 && n.length > code.length + 7 ? '+' : '+' + code) + n;
+        }
+        // Pays où le 0 du début disparaît à l'international (ailleurs, il fait partie du numéro)
+        n = n.replace(/^\+(261|262|212|213|243|590|594|596|32|33|41|44|49)0/, '+$1');
+        return /^\+[1-9]\d{7,14}$/.test(n) ? n : '';
+      }
+      function verifierNumero() {
+        whatsapp.setCustomValidity(whatsapp.value.trim() && !numeroWhatsApp()
+          ? 'Numéro incomplet : écris-le avec l\'indicatif du pays, par exemple +261 34 12 345 67.' : '');
+      }
+
+      var dernierPrefixe = '';
+      pays.addEventListener('change', function () {
+        var saisi = whatsapp.value.trim();
+        if (!saisi || saisi === dernierPrefixe) {   // ne touche jamais à un numéro déjà écrit
+          dernierPrefixe = indicatif() ? '+' + indicatif() : '';
+          whatsapp.value = dernierPrefixe ? dernierPrefixe + ' ' : '';
+        }
+        verifierNumero();
+      });
+      whatsapp.addEventListener('input', verifierNumero);
+      whatsapp.addEventListener('change', verifierNumero);
+
       function envoyer(prenom, email) {
         if (!form.dataset.historique) return Promise.reject(new Error('pas d\'adresse'));
         var source = '';   // réponse au sondage « D'où viens-tu ? », si elle existe
         try { source = localStorage.getItem('source-visite') || ''; } catch (e) {}
-        var champs = { type: 'appel_ecommerce', prenom: prenom, email: email, source: source };
+        var champs = { type: 'appel_ecommerce', prenom: prenom, nom: form.elements.nom.value.trim(), email: email,
+          whatsapp: numeroWhatsApp(), pays: pays.value, age: form.elements.age.value, source: source };
         ['situation', 'revenus', 'budget', 'investir', 'temps', 'delai'].forEach(function (nom) {
           champs[nom] = form.elements[nom].value;
         });
