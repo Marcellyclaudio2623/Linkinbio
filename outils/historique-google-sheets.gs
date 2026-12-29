@@ -20,6 +20,12 @@
  * en « À vérifier » dans l'onglet du formulaire ; « Validé » envoie le lien
  * de réservation de l'appel, « Refusé » un email poli avec les contenus gratuits.
  *
+ * Appel E-COMMERCE (formulaire actuel de la page, ouvert à tous) : onglet
+ * APPELS E-COMMERCE, colonne Statut. « Validé » envoie le lien Calendly de
+ * l'événement dont le nom contient « appel » puis « e-commerce » (ex. « Appel
+ * découverte e-commerce »). Si aucun événement actif ne porte ce nom, l'email
+ * propose de fixer l'heure sur WhatsApp. Le coaching payant n'est jamais donné.
+ *
  * Installation (une seule fois, environ 5 minutes) :
  *  1. Ouvrez sheets.new pour créer une feuille, nommez-la « Réponses Link in Bio ».
  *  2. Menu Extensions → Apps Script. Effacez le code présent, collez tout ce
@@ -99,11 +105,23 @@ var COLONNES_IA = ['Date', 'Prénom', 'Email', 'Entreprise', 'Secteur', 'Activit
   'Éligible', 'Raisons', 'Source de la visite', 'Statut', 'Lien de réservation'];
 var IA_NOM = /\bIA\b/;   // reconnaît l'événement Calendly « Appel IA & automatisation »
 
+// Appel e-commerce (page principale) : ouvert à tous, demandes à valider à la main
+var ONGLET_ECOM = 'APPELS E-COMMERCE';
+var COLONNES_ECOM = ['Date', 'Prénom', 'Email', 'Situation', 'Source de revenus', 'Budget', 'Prêt à investir',
+  'Temps par semaine', "Passage à l'action", 'Source de la visite', 'Statut', 'Lien de réservation'];
+var STATUTS_ECOM = ['À vérifier', 'Validé', 'Refusé'];
+// Reconnaît l'événement Calendly « Appel … e-commerce ». Volontairement strict :
+// « Coaching dropshipping » (payant sur Chariow) ne doit jamais correspondre.
+var ECOM_NOM = /appel.*e-?commerce/i;
+var WHATSAPP_DIRECT = 'https://wa.me/16037990138';
+
 // Étiquettes HubSpot : chaque contact porte l'offre qui l'intéresse (Offre,
 // plusieurs choix possibles) et un statut par offre. Propriétés à créer une
 // fois dans HubSpot : lib_offre, lib_statut_llc, lib_statut_ia,
-// lib_statut_formation, lib_eligible_ia (voir outils/hubspot-raccourcis.md).
+// lib_statut_formation, lib_statut_ecommerce, lib_eligible_ia (voir outils/hubspot-raccourcis.md).
 var HUBSPOT_STATUTS = { 'À vérifier': 'a_verifier', 'Validé': 'valide', 'Refusé': 'refuse', 'Non éligible': 'non_eligible', 'RDV pris': 'valide' };
+var LIENS_GRATUITS_ECOM = '- Guide gratuit « 7 vérifications avant de dépenser 1 € » : https://claudiomarcelly.mychariow.co/prd_k66xt8hc\n' +
+  '- Chaîne WhatsApp : https://whatsapp.com/channel/0029VbE1RgAFSAswvhjujX30';
 var LIENS_GRATUITS = '- Chaîne YouTube : https://www.youtube.com/@claudiocodemg\n' +
   '- Chaîne WhatsApp : https://whatsapp.com/channel/0029VbE1RgAFSAswvhjujX30';
 
@@ -134,7 +152,7 @@ var MARQUES_TEST = ['TEST Claude', 'test-claude', 'test.linkinbio@example.com', 
 // reconstruit par le balayage toutes les heures. Ne pas modifier à la main.
 var ONGLET_CONTACTS = 'CONTACTS';
 var COLONNES_CONTACTS = ['Email', 'Prénom', 'Offres', 'LLC · éligible', 'LLC · statut', 'IA · éligible', 'IA · statut',
-  'Formation · paiement', 'Prochain RDV', 'Dernier RDV', 'Source', 'Dernière activité'];
+  'E-commerce · statut', 'Formation · paiement', 'Prochain RDV', 'Dernier RDV', 'Source', 'Dernière activité'];
 
 // Champ envoyé par la page → propriété du contact dans HubSpot
 var HUBSPOT_CHAMPS = {
@@ -154,6 +172,7 @@ function doPost(e) {
   if (champs.type === 'sondage') return enregistrerSondage(champs);
   if (champs.type === 'paiement') return enregistrerPaiement(champs);
   if (champs.type === 'appel_ia') return enregistrerAppelIA(champs);
+  if (champs.type === 'appel_ecommerce') return enregistrerAppelEcommerce(champs);
   // Envoi vide (script lancé à la main, robot…) : on n'enregistre rien
   if (!champs.email && !champs.prenom) return ContentService.createTextOutput('ignoré');
   if (champs.eligible === 'Oui' && LLC_SOURCES_ELIGIBLES.indexOf(texte(champs.revenus)) === -1) {
@@ -166,7 +185,7 @@ function doPost(e) {
   try {
     // Premier onglet qui n'est ni le sondage ni les paiements (son nom importe peu)
     var feuille = SpreadsheetApp.getActiveSpreadsheet().getSheets().filter(function (f) {
-      return [ONGLET_SONDAGE, ONGLET_PAIEMENTS, ONGLET_CALENDLY, ONGLET_IA, ONGLET_CONTACTS].indexOf(f.getName()) === -1;
+      return [ONGLET_SONDAGE, ONGLET_PAIEMENTS, ONGLET_CALENDLY, ONGLET_IA, ONGLET_ECOM, ONGLET_CONTACTS].indexOf(f.getName()) === -1;
     })[0];
     titres(feuille, COLONNES.map(function (c) { return c[0]; }));
 
@@ -346,6 +365,50 @@ function enregistrerAppelIA(champs) {
   }
 }
 
+// Demande d'appel e-commerce (page principale) : une ligne dans l'onglet
+// APPELS E-COMMERCE en « À vérifier », le contact dans HubSpot et un email
+// d'alerte. Aucun lien n'est donné : il part quand vous choisissez « Validé ».
+function enregistrerAppelEcommerce(champs) {
+  var prenom = propre(champs.prenom), email = propre(champs.email).toLowerCase();
+  if (!prenom || !email) return ContentService.createTextOutput('ignoré');
+  var verrou = LockService.getScriptLock();
+  verrou.waitLock(10000);
+  try {
+    var classeur = SpreadsheetApp.getActiveSpreadsheet();
+    var feuille = classeur.getSheetByName(ONGLET_ECOM) || classeur.insertSheet(ONGLET_ECOM, classeur.getSheets().length);
+    titres(feuille, COLONNES_ECOM);
+    var ligne = [new Date(), prenom, email, propre(champs.situation), propre(champs.revenus), propre(champs.budget),
+      propre(champs.investir), propre(champs.temps), propre(champs.delai), propre(champs.source), 'À vérifier', ''];
+    feuille.appendRow(ligne);
+    listeStatuts(feuille, 11, STATUTS_ECOM);
+
+    // HubSpot après la feuille : une erreur HubSpot ne fait jamais perdre la demande
+    var etatHubSpot;
+    try {
+      champs.eligible = 'Oui';   // statut du lead « Nouveau » (tous les profils sont acceptés)
+      etatHubSpot = envoyerHubSpot(champs, { ignorerVides: true, sansEligibilite: true });
+      etatHubSpot += ' · ' + etiqueterHubSpot(email, prenom, 'ecommerce', { lib_statut_ecommerce: HUBSPOT_STATUTS['À vérifier'] });
+    } catch (erreur) {
+      etatHubSpot = 'HubSpot : erreur ' + erreur;
+    }
+    console.log(etatHubSpot);
+
+    if (EMAIL_ALERTE) {
+      MailApp.sendEmail(
+        EMAIL_ALERTE,
+        'Appel e-commerce à valider : ' + prenom,
+        COLONNES_ECOM.slice(0, 10).map(function (c, i) { return c + ' : ' + ligne[i]; }).join('\n') +
+          '\n\nÀ VALIDER : aucun lien de réservation n\'a été donné. Onglet ' + ONGLET_ECOM + ', colonne Statut : ' +
+          '« Validé » (l\'email pour fixer l\'appel part tout seul) ou « Refusé ».' +
+          '\n\n' + etatHubSpot + '\nTableau : ' + classeur.getUrl()
+      );
+    }
+    return ContentService.createTextOutput('ok');
+  } finally {
+    verrou.releaseLock();
+  }
+}
+
 // Ajoute l'offre au contact HubSpot (sans retirer les autres) et règle ses
 // propriétés de statut. Crée le contact s'il n'existe pas. Ne bloque jamais :
 // renvoie une phrase (reprise dans les journaux / emails d'alerte).
@@ -408,7 +471,8 @@ function titres(feuille, liste) {
 // Met à jour le contact s'il existe déjà (même email), sinon le crée comme lead.
 // Renvoie une phrase qui décrit ce qui s'est passé (reprise dans l'email d'alerte).
 // options (facultatif) : { ignorerVides: true } n'écrase pas les champs vides,
-// { extra: { propriété: valeur } } ajoute des propriétés HubSpot.
+// { extra: { propriété: valeur } } ajoute des propriétés HubSpot,
+// { sansEligibilite: true } ne touche pas à « Éligible à l'appel » (LLC).
 function envoyerHubSpot(champs, options) {
   options = options || {};
   var cle = PropertiesService.getScriptProperties().getProperty('HUBSPOT_TOKEN');
@@ -417,7 +481,7 @@ function envoyerHubSpot(champs, options) {
   if (!email) return 'HubSpot : pas d\'email, contact non envoyé';
 
   var eligible = champs.eligible === 'Oui';
-  var proprietes = { lib_eligible: eligible ? 'true' : 'false' };
+  var proprietes = options.sansEligibilite ? {} : { lib_eligible: eligible ? 'true' : 'false' };
   Object.keys(HUBSPOT_CHAMPS).forEach(function (c) {
     var v = texte(champs[c]);
     if (v || !options.ignorerVides) proprietes[HUBSPOT_CHAMPS[c]] = v;
@@ -515,7 +579,9 @@ function installerAutomatismes() {
   }
   var ia = classeur.getSheetByName(ONGLET_IA);
   if (ia) { titres(ia, COLONNES_IA); listeStatuts(ia, 14, STATUTS_FORMULAIRE); }
-  console.log('Automatismes installés : synchro Calendly (30 min), balayage des contacts (1 h) et liens de réservation (formation, appel LLC, appel IA).');
+  var ecom = classeur.getSheetByName(ONGLET_ECOM);
+  if (ecom) { titres(ecom, COLONNES_ECOM); listeStatuts(ecom, 11, STATUTS_ECOM); }
+  console.log('Automatismes installés : synchro Calendly (30 min), balayage des contacts (1 h) et liens de réservation (formation, appel LLC, appel IA, appel e-commerce).');
   synchroCalendly();
   balayage();
 }
@@ -575,6 +641,41 @@ function reglesValidation(feuille) {
       }
     };
   }
+  if (feuille.getName() === ONGLET_ECOM) {
+    return {
+      statut: 11, lien: 12, prenom: 2, email: 3, evenement: ECOM_NOM,
+      offre: 'ecommerce', proprieteStatut: 'lib_statut_ecommerce',
+      valide: function (prenom, lien) {
+        return {
+          subject: 'Ton appel e-commerce : choisis ton créneau',
+          body: 'Bonjour ' + prenom + ',\n\nMerci pour tes réponses ! J\'ai lu ta demande et je te propose un appel ' +
+            'pour parler de ton projet e-commerce.\n\n' +
+            'Choisis ton créneau ici. Ce lien est personnel et ne marche que pour une seule réservation :\n' +
+            lien + '\n\nÀ très vite,\nClaudio Marcelly'
+        };
+      },
+      // Pas d'événement Calendly « Appel … e-commerce » actif : l'heure se fixe sur WhatsApp
+      sansCalendly: function (prenom) {
+        return {
+          subject: 'Ton appel e-commerce : fixons l\'heure',
+          body: 'Bonjour ' + prenom + ',\n\nMerci pour tes réponses ! J\'ai lu ta demande et je te propose un appel ' +
+            'pour parler de ton projet e-commerce.\n\n' +
+            'Envoie-moi sur WhatsApp deux ou trois créneaux qui t\'arrangent, et on fixe l\'heure :\n' +
+            WHATSAPP_DIRECT + '?text=' + encodeURIComponent('Bonjour Claudio, c\'est ' + prenom +
+              '. Ma demande d\'appel e-commerce est validée. Voici mes créneaux : ') +
+            '\n\nÀ très vite,\nClaudio Marcelly'
+        };
+      },
+      refuse: function (prenom) {
+        return {
+          subject: 'Ta demande d\'appel e-commerce',
+          body: 'Bonjour ' + prenom + ',\n\nMerci pour ta demande. Pour l\'instant, je ne peux pas te proposer d\'appel.' +
+            '\n\nEn attendant, tu peux avancer avec mes contenus gratuits :\n' +
+            LIENS_GRATUITS_ECOM + '\n\nClaudio Marcelly'
+        };
+      }
+    };
+  }
   var formulaire = ongletFormulaire(SpreadsheetApp.getActiveSpreadsheet());
   if (formulaire && feuille.getName() === formulaire.getName()) {
     return {
@@ -621,8 +722,16 @@ function quandModifie(e) {
     try {
       if (!email) throw new Error('pas d\'email sur cette ligne');
       if (statut === 'Validé') {
-        var lien = lienCalendly(regles.evenement, prenom, email);
-        var message = regles.valide(prenom, lien);
+        var lien, message;
+        try {
+          lien = lienCalendly(regles.evenement, prenom, email);
+          message = regles.valide(prenom, lien);
+        } catch (errCalendly) {
+          // Seul cas rattrapé : aucun événement actif de ce nom. Une panne reste une erreur.
+          if (!errCalendly.aucunEvenement || !regles.sansCalendly) throw errCalendly;
+          lien = 'heure à fixer sur WhatsApp (aucun événement Calendly actif)';
+          message = regles.sansCalendly(prenom);
+        }
         MailApp.sendEmail({ to: email, name: 'Claudio Marcelly', replyTo: EMAIL_ALERTE, subject: message.subject, body: message.body });
         cible.setValue('Envoyé le ' + maintenantTexte() + ' : ' + lien);
         statutHubSpot(regles, email, prenom, 'Validé');
@@ -655,7 +764,11 @@ function lienCalendly(evenement, prenom, email) {
   var moi = appel('https://api.calendly.com/users/me').resource.uri;
   var types = appel('https://api.calendly.com/event_types?active=true&count=100&user=' + encodeURIComponent(moi)).collection;
   var type = types.filter(function (t) { return evenement.test(t.name); })[0];
-  if (!type) throw new Error('aucun événement Calendly actif ne correspond à ' + evenement);
+  if (!type) {
+    var absent = new Error('aucun événement Calendly actif ne correspond à ' + evenement);
+    absent.aucunEvenement = true;
+    throw absent;
+  }
   var lien = appel('https://api.calendly.com/scheduling_links',
     { max_event_count: 1, owner: type.uri, owner_type: 'EventType' }).resource.booking_url;
   return lien + '?name=' + encodeURIComponent(prenom) + '&email=' + encodeURIComponent(email) +
@@ -699,6 +812,7 @@ function synchroCalendly() {
   var classeur = SpreadsheetApp.getActiveSpreadsheet();
   var formulaires = parEmail(ongletFormulaire(classeur), 'Email', 'Éligible');
   var demandesIA = parEmail(classeur.getSheetByName(ONGLET_IA), 'Email', 'Statut');
+  var demandesEcom = parEmail(classeur.getSheetByName(ONGLET_ECOM), 'Email', 'Statut');
   var paiements = parEmail(classeur.getSheetByName(ONGLET_PAIEMENTS), 'Email', 'Statut');
   var maintenant = new Date();
   var lignes = [];
@@ -708,14 +822,16 @@ function synchroCalendly() {
     var debut = new Date(ev.start_time);
     var formation = FORMATION_NOM.test(ev.name);
     var llc = LLC_NOM.test(ev.name);
-    var type = formation ? 'Formation vidéo' : (llc ? 'Appel LLC' : (/\bIA\b/.test(ev.name) ? 'Appel IA' : ev.name));
+    var ecom = !formation && !llc && ECOM_NOM.test(ev.name);
+    var type = formation ? 'Formation vidéo' : (llc ? 'Appel LLC' : (ecom ? 'Appel e-commerce' : (/\bIA\b/.test(ev.name) ? 'Appel IA' : ev.name)));
     JSON.parse(reponses[i].getContentText()).collection.forEach(function (inv) {
       var email = String(inv.email || '').toLowerCase();
       var statut = (ev.status === 'canceled' || inv.status === 'canceled') ? 'Annulé'
         : inv.no_show ? 'Absent' : (debut > maintenant ? 'À venir' : 'Passé');
-      // Éligibilité : formulaire de la page principale (LLC) ou demande de la page ia/ (IA)
-      var ia = !formation && !llc && IA_NOM.test(ev.name);
+      // Demande reçue avant le RDV : ancien formulaire (LLC), page principale (e-commerce) ou page ia/ (IA)
+      var ia = !formation && !llc && !ecom && IA_NOM.test(ev.name);
       var formulaire = llc ? (email in formulaires ? 'LLC · éligible : ' + formulaires[email] : '⚠ Aucun formulaire LLC')
+        : ecom ? (email in demandesEcom ? 'E-commerce · ' + (demandesEcom[email] || 'À vérifier') : '⚠ Aucune demande e-commerce')
         : ia ? (email in demandesIA ? 'IA · ' + (demandesIA[email] || 'À vérifier') : '⚠ Aucune demande IA')
         : '';
       var statutPaiement = paiements[email] || 'À vérifier';
@@ -761,7 +877,7 @@ function synchroCalendly() {
 // Onglet du formulaire d'éligibilité : le premier qui n'est pas un onglet spécial
 function ongletFormulaire(classeur) {
   return classeur.getSheets().filter(function (f) {
-    return [ONGLET_SONDAGE, ONGLET_PAIEMENTS, ONGLET_CALENDLY, ONGLET_IA, ONGLET_CONTACTS].indexOf(f.getName()) === -1;
+    return [ONGLET_SONDAGE, ONGLET_PAIEMENTS, ONGLET_CALENDLY, ONGLET_IA, ONGLET_ECOM, ONGLET_CONTACTS].indexOf(f.getName()) === -1;
   })[0];
 }
 
@@ -815,7 +931,7 @@ function supprimerTests() {
 // ───────────────────────── Balayage des contacts ─────────────────────────
 
 // Toutes les heures (et à la main si besoin) : regroupe chaque personne de
-// tous les onglets (formulaire LLC, APPELS IA, PAIEMENTS, RDV CALENDLY) dans
+// tous les onglets (formulaire LLC, APPELS IA, APPELS E-COMMERCE, PAIEMENTS, RDV CALENDLY) dans
 // l'onglet CONTACTS, puis recopie offres, éligibilité et statuts dans HubSpot.
 // La feuille fait foi : une valeur changée à la main dans HubSpot sur ces
 // propriétés est remplacée au balayage suivant.
@@ -829,7 +945,7 @@ function balayage() {
     var marque = (email + ' ' + (prenom || ''));
     if (MARQUES_TEST.some(function (m) { return marque.indexOf(m) !== -1; })) return null;
     if (!gens[email]) gens[email] = { email: email, prenom: '', offres: {}, llcElig: '', llcStatut: '', iaElig: '',
-      iaStatut: '', formation: '', prochain: null, dernier: null, source: '', activite: null };
+      iaStatut: '', ecomStatut: '', formation: '', prochain: null, dernier: null, source: '', activite: null };
     if (prenom) gens[email].prenom = String(prenom);
     return gens[email];
   }
@@ -862,6 +978,13 @@ function balayage() {
     if (r['Source de la visite']) p.source = r['Source de la visite'];
     activite(p, r['Date']);
   });
+  lignes(classeur.getSheetByName(ONGLET_ECOM)).forEach(function (r) {
+    var p = personne(r['Email'], r['Prénom']); if (!p) return;
+    p.offres['E-commerce'] = true;
+    p.ecomStatut = r['Statut'] || 'À vérifier';
+    if (r['Source de la visite']) p.source = r['Source de la visite'];
+    activite(p, r['Date']);
+  });
   lignes(classeur.getSheetByName(ONGLET_PAIEMENTS)).forEach(function (r) {
     var p = personne(r['Email'], r['Prénom']); if (!p) return;
     p.offres.Formation = true;
@@ -872,13 +995,14 @@ function balayage() {
   lignes(classeur.getSheetByName(ONGLET_CALENDLY)).forEach(function (r) {
     var p = personne(r['Email'], ''); if (!p) return;
     var type = String(r['Type de RDV']), date = r['Date du RDV'], statut = String(r['Statut']);
-    var offre = /LLC/.test(type) ? 'LLC' : (/IA/.test(type) ? 'IA' : (/Formation/i.test(type) ? 'Formation' : ''));
+    var offre = /LLC/.test(type) ? 'LLC' : (type === 'Appel e-commerce' ? 'E-commerce' : (/IA/.test(type) ? 'IA' : (/Formation/i.test(type) ? 'Formation' : '')));
     if (offre) p.offres[offre] = true;
     if (r['Nom']) p.nomCalendly = String(r['Nom']);   // affiché seulement, jamais envoyé comme prénom
     if (statut === 'Annulé') return;
     // RDV pris sans statut dans la feuille (ancien lien public) : « RDV pris »
     if (offre === 'LLC' && !p.llcStatut) p.llcStatut = 'RDV pris';
     if (offre === 'IA' && !p.iaStatut) p.iaStatut = 'RDV pris';
+    if (offre === 'E-commerce' && !p.ecomStatut) p.ecomStatut = 'RDV pris';
     if (!(date instanceof Date)) return;
     if (statut === 'À venir') { if (!p.prochain || date < p.prochain) p.prochain = date; }
     else if (!p.dernier || date > p.dernier) p.dernier = date;
@@ -889,23 +1013,23 @@ function balayage() {
   liste.sort(function (a, b) { return (b.activite || 0) - (a.activite || 0); });
   var lignesContacts = liste.map(function (p) {
     return [p.email, propre(p.prenom || p.nomCalendly || ''), Object.keys(p.offres).join(' · '), p.llcElig, p.llcStatut, p.iaElig, p.iaStatut,
-      p.formation, p.prochain || '', p.dernier || '', propre(p.source), p.activite || ''];
+      p.ecomStatut, p.formation, p.prochain || '', p.dernier || '', propre(p.source), p.activite || ''];
   });
   var feuille = classeur.getSheetByName(ONGLET_CONTACTS) || classeur.insertSheet(ONGLET_CONTACTS, 0);
   feuille.clear();
   titres(feuille, COLONNES_CONTACTS);
   if (lignesContacts.length) {
     feuille.getRange(2, 1, lignesContacts.length, COLONNES_CONTACTS.length).setValues(lignesContacts);
-    [9, 10, 12].forEach(function (c) { feuille.getRange(2, c, lignesContacts.length, 1).setNumberFormat('dd/MM/yyyy HH:mm'); });
+    [10, 11, 13].forEach(function (c) { feuille.getRange(2, c, lignesContacts.length, 1).setNumberFormat('dd/MM/yyyy HH:mm'); });
     // Couleurs des statuts : vert validé, jaune à vérifier, rouge refusé / non éligible
     var couleurs = { 'Validé': '#E3F4E1', 'RDV pris': '#E3F4E1', 'À vérifier': '#FFF4CC', 'Refusé': '#FDE2DD', 'Non éligible': '#FDE2DD',
       'Oui': '#E3F4E1', 'Non': '#FDE2DD' };
     var fonds = lignesContacts.map(function (l) {
-      return l.map(function (v, i) { return (i >= 3 && i <= 7 && couleurs[v]) || null; });
+      return l.map(function (v, i) { return (i >= 3 && i <= 8 && couleurs[v]) || null; });
     });
     feuille.getRange(2, 1, fonds.length, COLONNES_CONTACTS.length).setBackgrounds(fonds);
   }
-  feuille.autoResizeColumns(1, 8);
+  feuille.autoResizeColumns(1, 9);
 
   console.log(lignesContacts.length + ' personnes dans l\'onglet CONTACTS. ' + synchroHubSpot(liste));
 }
@@ -915,13 +1039,14 @@ function balayage() {
 function synchroHubSpot(liste) {
   var cle = PropertiesService.getScriptProperties().getProperty('HUBSPOT_TOKEN');
   if (!cle) return 'HubSpot : clé non réglée.';
-  var CODES = { LLC: 'llc', IA: 'ia', Formation: 'formation' };
+  var CODES = { LLC: 'llc', IA: 'ia', 'E-commerce': 'ecommerce', Formation: 'formation' };
   var oui = function (v) { return v === 'Oui' ? 'true' : (v === 'Non' ? 'false' : ''); };
   var entrees = liste.map(function (p) {
     var props = {
       lib_offre: Object.keys(p.offres).map(function (o) { return CODES[o]; }).join(';'),
       lib_statut_llc: HUBSPOT_STATUTS[p.llcStatut] || '',
       lib_statut_ia: HUBSPOT_STATUTS[p.iaStatut] || '',
+      lib_statut_ecommerce: HUBSPOT_STATUTS[p.ecomStatut] || '',
       lib_statut_formation: HUBSPOT_STATUTS[p.formation] || '',
       lib_eligible: oui(p.llcElig),
       lib_eligible_ia: oui(p.iaElig),
@@ -930,12 +1055,29 @@ function synchroHubSpot(liste) {
     Object.keys(props).forEach(function (k) { if (!props[k]) delete props[k]; });
     return { idProperty: 'email', id: p.email, properties: props };
   });
+  function envoyer(paquet) {
+    return UrlFetchApp.fetch('https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert', {
+      method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + cle },
+      payload: JSON.stringify({ inputs: paquet }), muteHttpExceptions: true
+    });
+  }
+  // HubSpot refuse tout le paquet si une propriété ou un choix n'existe pas :
+  // tant que l'étiquette e-commerce n'est pas créée, on renvoie sans elle.
+  function sansEcommerce(entree) {
+    var props = {};
+    Object.keys(entree.properties).forEach(function (k) { if (k !== 'lib_statut_ecommerce') props[k] = entree.properties[k]; });
+    if (props.lib_offre) props.lib_offre = props.lib_offre.split(';').filter(function (o) { return o !== 'ecommerce'; }).join(';');
+    if (!props.lib_offre) delete props.lib_offre;
+    return { idProperty: entree.idProperty, id: entree.id, properties: props };
+  }
   var ok = 0, erreurs = [];
   for (var i = 0; i < entrees.length; i += 100) {
-    var rep = UrlFetchApp.fetch('https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert', {
-      method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + cle },
-      payload: JSON.stringify({ inputs: entrees.slice(i, i + 100) }), muteHttpExceptions: true
-    });
+    var paquet = entrees.slice(i, i + 100);
+    var rep = envoyer(paquet);
+    if (rep.getResponseCode() === 400 && /ecommerce/.test(rep.getContentText())) {
+      erreurs.push('étiquette e-commerce à créer dans HubSpot (voir outils/hubspot-raccourcis.md)');
+      rep = envoyer(paquet.map(sansEcommerce));
+    }
     if (rep.getResponseCode() < 300) ok += Math.min(100, entrees.length - i);
     else erreurs.push(rep.getResponseCode() + ' ' + rep.getContentText().slice(0, 200));
   }
