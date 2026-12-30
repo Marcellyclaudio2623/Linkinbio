@@ -342,6 +342,10 @@
     .lien--direct .lien__info { color: var(--encre); font-weight: 600; opacity: 1; }
     .lien--direct .lien__fleche { color: var(--encre); }
 
+    /* Partenaire (juste en dessous) : même carte, en jaune. Ouvre les cases à remplir. */
+    .lien--partenaire::before { background: var(--jaune); }
+    .lien--partenaire[aria-expanded="true"] .lien__fleche { transform: rotate(90deg); }
+
     .lien__texte {
       flex: 1;
       min-width: 0;
@@ -495,6 +499,7 @@
       padding-top: 18px;
       border-top: 2px dashed var(--motif);
     }
+    .formulaire--seul { margin-top: 0; padding-top: 0; border-top: 0; }   /* rien au-dessus dans la carte */
 
     .question { border: 0; min-width: 0; }   /* min-width : évite le débordement des fieldset */
     .question legend,
@@ -1362,6 +1367,47 @@
         </span>
         <i class="fa-solid fa-arrow-right lien__fleche" aria-hidden="true"></i>
       </a>
+
+      <!-- Partenaire : le bouton ouvre les cases, puis WhatsApp avec le message
+           déjà écrit (le texte se modifie dans le script, « Devenir partenaire »).
+           Rien n'est enregistré : tout arrive dans la conversation WhatsApp.
+           Sans JavaScript, le lien ouvre WhatsApp avec le message à compléter. -->
+      <a class="lien lien--direct lien--partenaire reveal" style="--d: 2" id="ouvrir-partenaire" data-reaction="content salue"
+         href="https://wa.me/16037990138?text=Bonjour%20Claudio%2C%20je%20veux%20devenir%20partenaire.%0A%0AQui%20je%20suis%20%3A%20%0APays%20%3A%20%0A%C3%82ge%20%3A%20%0AMontant%20que%20je%20peux%20investir%20%3A%20"
+         target="_blank" rel="noopener noreferrer">
+        <span class="lien__icone" aria-hidden="true"><i class="fa-solid fa-handshake"></i></span>
+        <span class="lien__texte">
+          <span class="lien__titre">Devenir partenaire</span>
+          <span class="lien__info">// présente-toi en 4 cases, puis WhatsApp</span>
+        </span>
+        <i class="fa-solid fa-arrow-right lien__fleche" aria-hidden="true"></i>
+      </a>
+
+      <div class="offre__carte" id="carte-partenaire" hidden>
+        <form class="formulaire formulaire--seul" id="demande-partenaire">
+          <div class="champ">
+            <label for="partenaire-nom">Qui es-tu&nbsp;? (prénom et nom)</label>
+            <input type="text" id="partenaire-nom" name="nom" autocomplete="name" maxlength="80" pattern=".*\S.*" title="Écris ton prénom et ton nom" required />
+          </div>
+          <div class="champ">
+            <label for="partenaire-pays">Ton pays</label>
+            <select class="liste" id="partenaire-pays" name="pays" required>
+              <option value="" disabled selected>Choisis ton pays</option>
+              <!-- même liste que la demande d'appel, recopiée par le script -->
+            </select>
+          </div>
+          <div class="champ">
+            <label for="partenaire-age">Ton âge</label>
+            <input type="number" id="partenaire-age" name="age" inputmode="numeric" min="10" max="99" step="1" placeholder="Ex. : 28" required />
+          </div>
+          <div class="champ">
+            <label for="partenaire-montant">Combien peux-tu investir&nbsp;?</label>
+            <input type="text" id="partenaire-montant" name="montant" autocomplete="off" maxlength="40" pattern=".*[0-9].*" title="Écris un montant avec la devise, par exemple 500 €" placeholder="Ex. : 500 €" required />
+          </div>
+          <button class="bouton" type="submit"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Continuer sur WhatsApp</button>
+          <p class="mention">// WhatsApp s'ouvre avec ton message déjà écrit. Tu n'as plus qu'à l'envoyer.</p>
+        </form>
+      </div>
     </nav>
 
     <!-- =====================================================
@@ -2063,6 +2109,50 @@
         resultat.hidden = false;
         resultat.focus();
       }
+    })();
+
+    /* Devenir partenaire : le bouton ouvre les cases, puis WhatsApp s'ouvre avec
+       le message déjà écrit. À garder après la demande d'appel, qui complète la
+       liste des pays recopiée ici. */
+    (function () {
+      var ouvrir = document.getElementById('ouvrir-partenaire');
+      var carte = document.getElementById('carte-partenaire');
+      var form = document.getElementById('demande-partenaire');
+      if (!ouvrir || !carte || !form) return;
+
+      document.querySelectorAll('#pays optgroup').forEach(function (groupe) {
+        var copie = groupe.cloneNode(true);
+        copie.removeAttribute('id');
+        form.elements.pays.appendChild(copie);
+      });
+
+      ouvrir.setAttribute('role', 'button');
+      ouvrir.setAttribute('aria-expanded', 'false');
+      ouvrir.setAttribute('aria-controls', 'carte-partenaire');
+      ouvrir.addEventListener('click', function (e) {
+        e.preventDefault();
+        carte.hidden = !carte.hidden;
+        ouvrir.setAttribute('aria-expanded', String(!carte.hidden));
+        if (!carte.hidden) form.elements.nom.focus();
+      });
+      ouvrir.addEventListener('keydown', function (e) {
+        if (e.key === ' ') { e.preventDefault(); ouvrir.click(); }
+      });
+
+      // Le navigateur vérifie les cases obligatoires avant d'arriver ici
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var c = form.elements;
+        var message = 'Bonjour Claudio, je veux devenir partenaire.\n\n' +
+          'Qui je suis : ' + c.nom.value.trim() + '\n' +
+          'Pays : ' + c.pays.value + '\n' +
+          'Âge : ' + c.age.value + ' ans\n' +
+          'Montant que je peux investir : ' + c.montant.value.trim();
+        var adresse = ouvrir.href.split('?')[0] + '?text=' + encodeURIComponent(message);
+        var fenetre = window.open(adresse, '_blank');
+        if (fenetre) fenetre.opener = null;
+        else location.href = adresse;   // nouvel onglet bloqué (navigateur de TikTok, d'Instagram…)
+      });
     })();
 
     /* Bannière « Mes offres » (défilante) : recopie la liste pour un
